@@ -151,7 +151,7 @@ svg.i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none;
 .topbar {
   position: sticky; top: 0; z-index: 1000; height: var(--header-h);
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s5);
-  padding: 0 var(--s6); background: color-mix(in srgb, var(--bg) 88%, transparent);
+  padding: 0 var(--s5); background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; justify-self: start; }
@@ -159,7 +159,9 @@ svg.i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none;
 .brand span { font-family: var(--font-display); font-weight: 600; font-size: 24px; letter-spacing: -0.035em; }
 .topbar .seg { min-width: 420px; }
 .topbar .seg > * { height: 42px; font-size: 14px; }
-.topbar-cta { justify-self: end; }
+/* Event credit: a label, not a control, so no pill or hover state. */
+.event-label { justify-self: end; display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.005em; white-space: nowrap; }
+.ramp-mark { width: 19px; height: 20px; flex: none; }
 
 /* ───────────────────────── Hero / app ───────────────────────── */
 .hero { position: relative; isolation: isolate; z-index: 0; height: calc(100svh - var(--header-h)); min-height: 720px; padding: 0 var(--s5) var(--s5); }
@@ -406,7 +408,7 @@ svg.i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none;
 @media (max-width: 900px) {
   :root { --header-h: 68px; }
   .topbar { padding: 0 var(--s4); grid-template-columns: auto 1fr; }
-  .topbar-cta { display: none; }
+  .event-label { display: none; }
   .topbar .seg { justify-self: end; }
   .topbar .seg .lbl { display: none; }
   .topbar .seg > * { padding: 0 14px; }
@@ -483,7 +485,10 @@ svg.i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none;
     <a href="#how" data-nav="how"><svg class="i"><use href="#i-steps"/></svg><span class="lbl">How it works</span></a>
     <a href="#model" data-nav="model"><svg class="i"><use href="#i-chart"/></svg><span class="lbl">The model</span></a>
   </nav>
-  <a class="btn-pill btn-pill--sm topbar-cta" href="#compare" data-focus-pickup>Price a ride<span class="knob"><svg class="i"><use href="#i-arrow"/></svg></span></a>
+  <p class="event-label">
+    <svg class="ramp-mark" viewBox="51.2 0 18.9 20" aria-hidden="true"><path fill="currentColor" d="M70.028 15.612v.07h-9.983v-.07c1.439-.82 2.432-1.654 3.327-2.526h4.1zm-2.473-13.11L65.027 0h-.074s.042 4.664-4.205 8.906c-4.156 4.15-9.046 4.16-9.046 4.16v.074l2.578 2.546s4.819.05 9.074-4.16c4.24-4.195 4.205-9.022 4.205-9.022z"/></svg>
+    NYC Ramp Hackathon
+  </p>
 </header>
 
 <main>
@@ -1314,10 +1319,6 @@ const spy = new IntersectionObserver(entries => {
 }, { rootMargin: '-45% 0px -50% 0px' });
 ['compare', 'how', 'model'].forEach(id => spy.observe(document.getElementById(id)));
 navLinks.forEach(a => a.addEventListener('click', () => navLinks.forEach(b => b.setAttribute('aria-current', String(b === a)))));
-$$('[data-focus-pickup]').forEach(a => a.addEventListener('click', () => setTimeout(() => {
-  const target = !state.pickup ? 'pickup' : 'dropoff';
-  inputs[target].focus({ preventScroll: true });
-}, 350)));
 
 // Leaflet caches its container size; re-measure whenever the map's box changes (layout, viewport, fonts).
 new ResizeObserver(debounce(() => { map.invalidateSize(); fitTrip(); }, 120)).observe($('#mapShell'));
