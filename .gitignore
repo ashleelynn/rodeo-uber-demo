@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.data/
+.env
+.DS_Store
+.venv/
+.cache/
+__pycache__/
+*.pyc
+_uv/
+.vercel

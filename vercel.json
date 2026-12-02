@@ -1,0 +1,10 @@
+{
+  "builds": [
+    { "src": "app.py", "use": "@vercel/python" },
+    { "src": "uploads/*.png", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/uploads/(.*)", "dest": "/uploads/$1" },
+    { "src": "/(.*)", "dest": "app.py" }
+  ]
+}

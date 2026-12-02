@@ -1,0 +1,25 @@
+# Only app.py, index.html, data/model_bundle.json and uploads/ are needed on Vercel.
+node_modules
+apps
+tests
+scripts
+rodeo
+.claude
+data/*.parquet
+data/model_q*.txt
+*.md
+Rodeo Landing.dc.html
+support.js
+package.json
+package-lock.json
+tsconfig.json
+pyproject.toml
+uv.lock
+app_lightgbm.py
+train.py
+evaluate.py
+precompute_demo.py
+test_trip.py
+demo_output.json
+requirements-train.txt
+_uv

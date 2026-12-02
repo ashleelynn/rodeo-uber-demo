@@ -1,0 +1,169 @@
+{
+  "trip": {
+    "pickup": "873 Broadway, New York, NY (Union Square)",
+    "dropoff": "Columbia University, 116th & Broadway",
+    "depart_local": "16:30",
+    "distance_mi": 6.0,
+    "duration_min": 28,
+    "pickup_zone": "Union Sq (TLC zone 234)"
+  },
+  "quote_now": {
+    "uber": {
+      "tier": "UberX",
+      "price": 56.43,
+      "surge": 1.65,
+      "band": [
+        52.48,
+        61.51
+      ],
+      "quality": "MODELED"
+    },
+    "lyft": {
+      "tier": "Standard",
+      "price": 51.75,
+      "surge": 1.57,
+      "quality": "MODELED"
+    },
+    "curb": {
+      "tier": "Taxi",
+      "price": 28.3,
+      "range": [
+        25,
+        31
+      ],
+      "surge": null,
+      "quality": "MODELED",
+      "note": "Fixed metered pricing - no surge"
+    }
+  },
+  "forecast_trajectory": [
+    {
+      "t_plus_min": 0,
+      "clock": "16:30",
+      "uber_surge": 1.65,
+      "uber_price": 56.43,
+      "lyft_surge": 1.57,
+      "lyft_price": 51.75,
+      "curb_price": 28.3,
+      "uber_price_lo": 52.48,
+      "uber_price_hi": 61.51
+    },
+    {
+      "t_plus_min": 6,
+      "clock": "16:36",
+      "uber_surge": 1.57,
+      "uber_price": 53.76,
+      "lyft_surge": 1.51,
+      "lyft_price": 49.76,
+      "curb_price": 28.3,
+      "uber_price_lo": 50.0,
+      "uber_price_hi": 58.6
+    },
+    {
+      "t_plus_min": 12,
+      "clock": "16:42",
+      "uber_surge": 1.54,
+      "uber_price": 52.68,
+      "lyft_surge": 1.49,
+      "lyft_price": 49.04,
+      "curb_price": 28.3,
+      "uber_price_lo": 48.99,
+      "uber_price_hi": 57.42
+    },
+    {
+      "t_plus_min": 18,
+      "clock": "16:48",
+      "uber_surge": 1.54,
+      "uber_price": 52.56,
+      "lyft_surge": 1.49,
+      "lyft_price": 49.1,
+      "curb_price": 28.3,
+      "uber_price_lo": 48.88,
+      "uber_price_hi": 57.29
+    },
+    {
+      "t_plus_min": 24,
+      "clock": "16:54",
+      "uber_surge": 1.55,
+      "uber_price": 53.03,
+      "lyft_surge": 1.51,
+      "lyft_price": 49.63,
+      "curb_price": 28.3,
+      "uber_price_lo": 49.32,
+      "uber_price_hi": 57.8
+    },
+    {
+      "t_plus_min": 30,
+      "clock": "17:00",
+      "uber_surge": 1.57,
+      "uber_price": 53.85,
+      "lyft_surge": 1.53,
+      "lyft_price": 50.45,
+      "curb_price": 28.3,
+      "uber_price_lo": 50.08,
+      "uber_price_hi": 58.7
+    },
+    {
+      "t_plus_min": 36,
+      "clock": "17:06",
+      "uber_surge": 1.6,
+      "uber_price": 54.89,
+      "lyft_surge": 1.56,
+      "lyft_price": 51.43,
+      "curb_price": 28.3,
+      "uber_price_lo": 51.05,
+      "uber_price_hi": 59.83
+    },
+    {
+      "t_plus_min": 42,
+      "clock": "17:12",
+      "uber_surge": 1.64,
+      "uber_price": 56.06,
+      "lyft_surge": 1.59,
+      "lyft_price": 52.52,
+      "curb_price": 28.3,
+      "uber_price_lo": 52.13,
+      "uber_price_hi": 61.1
+    },
+    {
+      "t_plus_min": 48,
+      "clock": "17:18",
+      "uber_surge": 1.68,
+      "uber_price": 57.3,
+      "lyft_surge": 1.63,
+      "lyft_price": 53.68,
+      "curb_price": 28.3,
+      "uber_price_lo": 53.29,
+      "uber_price_hi": 62.46
+    },
+    {
+      "t_plus_min": 54,
+      "clock": "17:24",
+      "uber_surge": 1.71,
+      "uber_price": 58.6,
+      "lyft_surge": 1.66,
+      "lyft_price": 54.87,
+      "curb_price": 28.3,
+      "uber_price_lo": 54.49,
+      "uber_price_hi": 63.87
+    },
+    {
+      "t_plus_min": 60,
+      "clock": "17:30",
+      "uber_surge": 1.75,
+      "uber_price": 59.92,
+      "lyft_surge": 1.7,
+      "lyft_price": 56.09,
+      "curb_price": 28.3,
+      "uber_price_lo": 55.72,
+      "uber_price_hi": 65.31
+    }
+  ],
+  "recommendation": {
+    "verdict": "WAIT 6 MIN",
+    "detail": "Price dips to $50 at 16:36 \u2014 save $2.",
+    "direction": "RISING",
+    "curb_escape": "Or skip the surge entirely: Curb taxi is a flat ~$28, cheaper than every rideshare option right now.",
+    "confidence": "Medium"
+  }
+}

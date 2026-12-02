@@ -1,0 +1,12 @@
+# Rodeo forecasting engine.
+# The test_trip.py CLI runs with NO deps (stdlib only) on the analytic backend.
+# The deps below are for training on real data + live context + Uber comparison.
+requests>=2.31
+duckdb>=0.10          # query TLC parquet over HTTP without full download
+pandas>=2.0
+numpy>=1.26
+lightgbm>=4.0         # surge model (quantile regression)
+scikit-learn>=1.3     # metrics / helpers
+# Optional, for exact zone polygons instead of embedded centroids:
+# geopandas>=0.14
+# shapely>=2.0

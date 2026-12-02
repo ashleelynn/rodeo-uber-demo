@@ -1,0 +1,15 @@
+[project]
+name = "rodeo-surge"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.5.4",
+    "fastapi>=0.139.2",
+    "lightgbm>=4.6.0",
+    "pandas>=3.0.3",
+    "pyarrow>=25.0.0",
+    "scikit-learn>=1.9.0",
+    "uvicorn>=0.51.0",
+]

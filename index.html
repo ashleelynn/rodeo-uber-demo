@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rodeo — know when to book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --accent:#2b3a78; --alert:#b3402a; }
+  body { margin:0; background:#fafaf7; color:#0d0d0d; font-family:'Space Grotesk',sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent); text-decoration:none; } a:hover { color:#0d0d0d; }
+  select { appearance:none; border:none; background:transparent; outline:none; font-family:'Space Grotesk',sans-serif; font-size:16px; flex:1; color:#0d0d0d; cursor:pointer; }
+  .when-btn { flex:1; padding:11px 0; border-radius:999px; font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600; cursor:pointer; border:1.5px solid #d8d8d0; background:transparent; color:#0d0d0d; }
+  .when-btn.active { border-color:#0d0d0d; background:#0d0d0d; color:#fafaf7; }
+  .when-btn:hover { border-color:#0d0d0d; }
+  .cta { background:#0d0d0d; color:#fafaf7; border:none; border-radius:10px; padding:16px; font-size:16px; font-weight:600; font-family:'Space Grotesk',sans-serif; cursor:pointer; }
+  .cta:hover { background:var(--accent); }
+  .badge { background:var(--accent); color:#fafaf7; font-size:13px; font-weight:600; padding:6px 12px; border-radius:999px; }
+  .mono { font-family:'IBM Plex Mono',monospace; }
+</style>
+</head>
+<body>
+<div style="min-height:100vh; display:flex; flex-direction:column;">
+
+  <header style="display:flex; align-items:center; justify-content:space-between; padding:0 48px; height:72px; background:#0d0d0d; color:#fafaf7;">
+    <div style="display:flex; align-items:center; gap:40px;">
+      <div style="font-size:26px; font-weight:700; letter-spacing:-0.02em;">rodeo<span style="color:var(--accent);">.</span></div>
+      <nav style="display:flex; gap:28px; font-size:15px; color:#c9c9c2;">
+        <a href="#" style="color:#c9c9c2;">How it works</a>
+        <a href="#" style="color:#c9c9c2;">Predictions</a>
+        <a href="#" style="color:#c9c9c2;">Cities</a>
+      </nav>
+    </div>
+    <div style="display:flex; align-items:center; gap:20px; font-size:15px;">
+      <a href="#" style="color:#fafaf7;">Help</a>
+      <a href="#" style="background:#fafaf7; color:#0d0d0d; padding:9px 18px; border-radius:999px; font-weight:600;">Sign in</a>
+    </div>
+  </header>
+
+  <section style="display:grid; grid-template-columns:460px 1fr; min-height:640px;">
+    <div style="padding:48px 44px; display:flex; flex-direction:column; gap:24px; border-right:1px solid #e6e6df; background:#fafaf7;">
+      <h1 style="margin:0; font-size:40px; line-height:1.08; font-weight:700; letter-spacing:-0.03em;">Where — <em style="font-style:normal; color:var(--accent);">and when</em> — are we ridin'?</h1>
+      <p style="margin:0; font-size:15px; color:#6b6b64; line-height:1.5;">Rodeo lassoes Uber and Lyft prices and tells you the cheapest moment to book. NYC, powered by real TLC trip data.</p>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; gap:12px; background:#efefe9; border:1.5px solid #0d0d0d; border-radius:10px; padding:14px 16px;">
+          <div style="width:9px; height:9px; border-radius:50%; border:2px solid #0d0d0d; flex-shrink:0;"></div>
+          <select id="pickup"></select>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; background:#efefe9; border:1.5px solid transparent; border-radius:10px; padding:14px 16px;">
+          <div style="width:9px; height:9px; border:2px solid #0d0d0d; flex-shrink:0;"></div>
+          <select id="dropoff"></select>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="mono" style="font-size:12px; letter-spacing:0.08em; color:#6b6b64;">WHEN</div>
+        <div style="display:flex; gap:8px;" id="whenRow">
+          <button class="when-btn active" data-when="now">Now</button>
+          <button class="when-btn" data-when="m10">+10 min</button>
+          <button class="when-btn" data-when="m30">+30 min</button>
+          <button class="when-btn" data-when="m60">+60 min</button>
+        </div>
+        <div id="hint" style="display:none; align-items:center; gap:12px; background:var(--accent); border-radius:10px; padding:12px 16px; color:#fafaf7;">
+          <div class="mono" id="hintTag" style="font-size:12px; background:rgba(255,255,255,0.18); padding:3px 8px; border-radius:6px;">…</div>
+          <div id="hintText" style="font-size:14px; line-height:1.4;">…</div>
+        </div>
+      </div>
+
+      <button class="cta" style="margin-top:auto;" onclick="refresh()">Lasso the best price</button>
+    </div>
+
+    <div style="position:relative; background:repeating-linear-gradient(45deg, #eef0ea 0px, #eef0ea 14px, #e7e9e2 14px, #e7e9e2 28px); overflow:hidden;">
+      <div class="mono" style="position:absolute; top:20px; left:20px; font-size:12px; color:#8a8a82; background:#fafaf7; padding:6px 10px; border-radius:6px;">NYC · 263 TLC zones · LightGBM quantile model</div>
+      <img src="uploads/pasted-1784397706972-0.png" alt="Rodeo cowboy" style="position:absolute; right:6%; bottom:-40px; height:88%; opacity:0.92; pointer-events:none; mix-blend-mode:multiply;">
+      <div style="position:absolute; left:48px; bottom:40px; background:#fafaf7; border:1px solid #e6e6df; border-radius:12px; padding:16px 20px; box-shadow:0 8px 24px rgba(13,13,13,0.08); width:280px;">
+        <div class="mono" style="font-size:11px; letter-spacing:0.08em; color:#6b6b64; margin-bottom:6px;">SURGE FORECAST · NEXT 60 MIN</div>
+        <div id="bars" style="display:flex; align-items:flex-end; gap:4px; height:56px;"></div>
+        <div class="mono" style="display:flex; justify-content:space-between; font-size:10px; color:#9a9a94; margin-top:6px;"><span>now</span><span>+30</span><span>+60</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:56px 48px 72px; border-top:1px solid #e6e6df;">
+    <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:28px;">
+      <h2 style="margin:0; font-size:26px; font-weight:700; letter-spacing:-0.02em;">Uber vs. Lyft — <span id="whenLabel">leaving now</span></h2>
+      <div class="mono" id="routeLabel" style="font-size:13px; color:#6b6b64;">…</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr; gap:10px;">
+      <div class="mono" style="display:grid; grid-template-columns:2fr 1fr 1fr 1.4fr; gap:16px; padding:0 20px; font-size:11px; letter-spacing:0.08em; color:#9a9a94;">
+        <div>RIDE</div><div style="text-align:right;">UBER</div><div style="text-align:right;">LYFT</div><div style="text-align:right;">BEST PICK</div>
+      </div>
+      <div id="rows"></div>
+    </div>
+
+    <div class="mono" id="savingsLine" style="margin-top:20px; font-size:13px; color:#8a8a82;"></div>
+  </section>
+
+  <footer style="background:#0d0d0d; color:#8a8a82; padding:20px 48px; display:flex; justify-content:space-between; font-size:13px;">
+    <div>© 2026 Rodeo — not affiliated with Uber or Lyft. Estimates modeled from public NYC TLC trip records.</div>
+    <div style="display:flex; gap:24px;"><a href="#" style="color:#8a8a82;">Privacy</a><a href="#" style="color:#8a8a82;">Terms</a></div>
+  </footer>
+</div>
+
+<script>
+let when = 'now';
+let data = null;
+
+const WHEN_LABELS = { now:'leaving now', m10:'in 10 minutes', m30:'in 30 minutes', m60:'in 60 minutes' };
+const WHEN_MIN = { now:0, m10:10, m30:30, m60:60 };
+
+async function loadZones() {
+  const zones = await (await fetch('/api/zones')).json();
+  for (const [sel, def] of [['pickup', 79], ['dropoff', 132]]) {
+    const el = document.getElementById(sel);
+    el.innerHTML = zones.map(z => `<option value="${z.id}" ${z.id===def?'selected':''}>${z.name}</option>`).join('');
+    el.onchange = refresh;
+  }
+}
+
+async function refresh() {
+  const pu = document.getElementById('pickup').value;
+  const dr = document.getElementById('dropoff').value;
+  const now = new Date();
+  const hour = now.getHours() + now.getMinutes()/60;
+  const dow = (now.getDay() + 6) % 7;  // JS Sunday=0 -> pandas Monday=0
+  data = await (await fetch(`/api/predict?pickup=${pu}&dropoff=${dr}&hour=${hour}&dow=${dow}`)).json();
+  render();
+}
+
+function render() {
+  if (!data) return;
+  const u = data.providers.Uber[when], l = data.providers.Lyft[when];
+
+  const puName = document.querySelector('#pickup option:checked').textContent;
+  const drName = document.querySelector('#dropoff option:checked').textContent;
+  document.getElementById('routeLabel').textContent = `${puName} → ${drName} · ${data.miles} mi`;
+  document.getElementById('whenLabel').textContent = WHEN_LABELS[when];
+
+  // comparison rows: standard fare + a band row from the quantile spread
+  const rows = [
+    { name:'Standard', desc:'UberX · Lyft Standard', u:u.fare_p50, l:l.fare_p50 },
+    { name:'Low end (p10)', desc:'If you catch a good moment', u:u.fare_low, l:l.fare_low },
+    { name:'High end (p90)', desc:'If it surges on you', u:u.fare_high, l:l.fare_high },
+  ];
+  document.getElementById('rows').innerHTML = rows.map(r => {
+    const uberWins = r.u < r.l;
+    const diff = Math.abs(r.u - r.l).toFixed(2);
+    return `<div style="display:grid; grid-template-columns:2fr 1fr 1fr 1.4fr; gap:16px; align-items:center; background:#ffffff; border:1px solid #e6e6df; border-radius:12px; padding:18px 20px; margin-bottom:10px;">
+      <div><div style="font-size:17px; font-weight:600;">${r.name}</div><div style="font-size:13px; color:#8a8a82;">${r.desc}</div></div>
+      <div style="text-align:right; font-size:19px; font-weight:600;">$${r.u.toFixed(2)}</div>
+      <div style="text-align:right; font-size:19px; font-weight:600;">$${r.l.toFixed(2)}</div>
+      <div style="display:flex; justify-content:flex-end;"><div class="badge">${uberWins?'Uber':'Lyft'} · save $${diff}</div></div>
+    </div>`;
+  }).join('');
+
+  // hint: compare now vs best future window (median across providers)
+  const med = k => (data.providers.Uber[k].fare_p50 + data.providers.Lyft[k].fare_p50) / 2;
+  const options = Object.keys(WHEN_MIN);
+  const best = options.reduce((a,b) => med(a) <= med(b) ? a : b);
+  const hintEl = document.getElementById('hint');
+  hintEl.style.display = 'flex';
+  const save = (med('now') - med(best)).toFixed(2);
+  if (best === 'now' || save < 0.5) {
+    hintEl.style.background = 'var(--alert)';
+    document.getElementById('hintTag').textContent = 'BOOK NOW';
+    document.getElementById('hintText').textContent = 'No cheaper window in the next hour — book it.';
+  } else {
+    hintEl.style.background = 'var(--accent)';
+    document.getElementById('hintTag').textContent = 'WAIT';
+    document.getElementById('hintText').textContent = `Wait ${WHEN_MIN[best]} min → save ~$${save} on the median fare.`;
+  }
+
+  // forecast bars
+  const curve = data.curve;
+  const lo = Math.min(...curve), hi = Math.max(...curve), span = Math.max(hi - lo, 0.05);
+  const minI = curve.indexOf(lo);
+  document.getElementById('bars').innerHTML = curve.map((m,i) =>
+    `<div title="+${i*5} min · ${m}x" style="flex:1; border-radius:3px 3px 0 0; height:${Math.round(15 + (m-lo)/span*85)}%; background:${i===minI?'var(--accent)':'#d8d8d0'};"></div>`
+  ).join('');
+
+  const spread = Math.abs(u.fare_p50 - l.fare_p50).toFixed(2);
+  document.getElementById('savingsLine').textContent =
+    `Modeled from real NYC TLC trips (Jan 2024) · median surge ${u.surge_p50}x Uber / ${l.surge_p50}x Lyft ${WHEN_LABELS[when]} · picking the right app saves $${spread} on this route.`;
+}
+
+document.getElementById('whenRow').addEventListener('click', e => {
+  const btn = e.target.closest('.when-btn');
+  if (!btn) return;
+  when = btn.dataset.when;
+  document.querySelectorAll('.when-btn').forEach(b => b.classList.toggle('active', b === btn));
+  render();
+});
+
+loadZones().then(refresh);
+</script>
+</body>
+</html>

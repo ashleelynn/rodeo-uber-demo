@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; background:#fafaf7; color:#0d0d0d; font-family:'Space Grotesk',sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:#2b3a78; text-decoration:none; } a:hover { color:#0d0d0d; }
+  ::placeholder { color:#9a9a94; }
+  @keyframes rodeo-spin { to { transform:rotate(360deg); } }
+</style>
+</helmet>
+
+<div style="min-height:100vh; display:flex; flex-direction:column;">
+
+  <div style="{{ loadingOverlayStyle }}">
+    <div style="width:52px;height:52px;border:5px solid rgba(250,250,247,.25);border-top-color:#fafaf7;border-radius:50%;animation:rodeo-spin .8s linear infinite;"></div>
+    <div style="font-size:22px;font-weight:700;">Predicting your ride</div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#c9c9c2;">LIVE ROUTE + TLC SURGE MODEL · {{ whenLabel }}</div>
+  </div>
+
+  <!-- Nav -->
+  <header style="display:flex; align-items:center; justify-content:space-between; padding:0 48px; height:72px; background:#0d0d0d; color:#fafaf7;">
+    <div style="display:flex; align-items:center; gap:40px;">
+      <div style="font-size:26px; font-weight:700; letter-spacing:-0.02em;">rodeo<span style="color:{{ accent2 }};">.</span></div>
+      <nav style="display:flex; gap:28px; font-size:15px; color:#c9c9c2;">
+        <a href="#" style="color:#c9c9c2;">How it works</a>
+        <a href="#" style="color:#c9c9c2;">Predictions</a>
+        <a href="#" style="color:#c9c9c2;">Cities</a>
+      </nav>
+    </div>
+    <div style="display:flex; align-items:center; gap:20px; font-size:15px;">
+      <a href="#" style="color:#fafaf7;">Help</a>
+      <a href="#" style="background:#fafaf7; color:#0d0d0d; padding:9px 18px; border-radius:999px; font-weight:600;">Sign in</a>
+    </div>
+  </header>
+
+  <!-- Hero: panel + map -->
+  <section style="display:grid; grid-template-columns:460px 1fr; min-height:640px;">
+
+    <!-- Left panel -->
+    <div style="padding:48px 44px; display:flex; flex-direction:column; gap:24px; border-right:1px solid #e6e6df; background:#fafaf7;">
+      <h1 style="margin:0; font-size:40px; line-height:1.08; font-weight:700; letter-spacing:-0.03em; text-wrap:pretty;">Where — <em style="font-style:normal; color:{{ accent }};">and when</em> — are we ridin'?</h1>
+      <p style="margin:0; font-size:15px; color:#6b6b64; line-height:1.5;">Rodeo lassoes Uber and Lyft prices and tells you the cheapest moment to book.</p>
+
+      <!-- Where -->
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; gap:12px; background:#efefe9; border:1.5px solid #0d0d0d; border-radius:10px; padding:14px 16px;">
+          <div style="width:9px; height:9px; border-radius:50%; border:2px solid #0d0d0d;"></div>
+          <input list="rodeo-pickups" autocomplete="off" placeholder="Current location" aria-label="Pickup location" style="border:none; background:transparent; outline:none; font-family:'Space Grotesk',sans-serif; font-size:16px; flex:1; width:100%;" value="{{ pickup }}" onChange="{{ onPickup }}">
+          <datalist id="rodeo-pickups">
+            <option value="Current location"></option>
+            <sc-for list="{{ locations }}" as="loc" hint-placeholder-count="7"><option value="{{ loc.label }}"></option></sc-for>
+          </datalist>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; background:#efefe9; border:1.5px solid transparent; border-radius:10px; padding:14px 16px;">
+          <div style="width:9px; height:9px; border:2px solid #0d0d0d;"></div>
+          <input list="rodeo-destinations" autocomplete="off" placeholder="Type Columbia, JFK, Times Square…" aria-label="Destination" style="border:none; background:transparent; outline:none; font-family:'Space Grotesk',sans-serif; font-size:16px; flex:1; width:100%;" value="{{ dest }}" onChange="{{ onDest }}">
+          <datalist id="rodeo-destinations">
+            <sc-for list="{{ locations }}" as="loc" hint-placeholder-count="7"><option value="{{ loc.label }}"></option></sc-for>
+          </datalist>
+        </div>
+      </div>
+
+      <button onClick="{{ requestLocation }}" style="align-self:flex-start; border:none; background:transparent; padding:0; color:{{ accent }}; font-family:'IBM Plex Mono',monospace; font-size:11px; cursor:pointer;">◎ {{ locationStatus }}</button>
+
+      <!-- When -->
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="font-size:12px; font-family:'IBM Plex Mono',monospace; letter-spacing:0.08em; color:#6b6b64;">WHEN</div>
+        <div style="display:flex; gap:8px;">
+          <sc-for list="{{ whenOptions }}" as="opt" hint-placeholder-count="3">
+            <button onClick="{{ opt.select }}" style="{{ opt.style }}" style-hover="border-color:#0d0d0d;">{{ opt.label }}</button>
+          </sc-for>
+        </div>
+        <div style="{{ scheduledStyle }}">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#6b6b64;">LEAVE AT</span>
+          <input type="time" aria-label="Scheduled departure time" value="{{ scheduledTime }}" onChange="{{ onScheduledTime }}" style="margin-left:auto;border:none;background:transparent;outline:none;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600;color:#0d0d0d;cursor:pointer;">
+        </div>
+        <!-- Prediction hint -->
+        <div style="display:flex; align-items:center; gap:12px; background:{{ hintBg }}; border-radius:10px; padding:12px 16px; color:#fafaf7;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; background:rgba(255,255,255,0.18); padding:3px 8px; border-radius:6px;">{{ hintTag }}</div>
+          <div style="font-size:14px; line-height:1.4;">{{ hintText }}</div>
+        </div>
+      </div>
+
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; min-height:16px; color:{{ statusColor }};">{{ statusText }}</div>
+      <button onClick="{{ fetchQuotes }}" disabled="{{ loading }}" style="margin-top:auto; background:#0d0d0d; color:#fafaf7; border:none; border-radius:10px; padding:16px; font-size:16px; font-weight:600; font-family:'Space Grotesk',sans-serif; cursor:pointer; opacity:{{ buttonOpacity }};" style-hover="background:{{ accent }};">{{ buttonLabel }}</button>
+    </div>
+
+    <!-- Map side -->
+    <div style="position:relative; min-height:640px; background:#e8ebe3; overflow:hidden;">
+      <div id="rodeo-live-map" aria-label="Live driving route map" style="position:absolute; inset:0; z-index:1;"></div>
+      <div style="position:absolute; top:20px; left:20px; z-index:5; display:flex; gap:8px; align-items:center; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#4f504b; background:#fafaf7; padding:7px 11px; border-radius:6px; box-shadow:0 4px 16px rgba(13,13,13,.08);"><span style="width:8px;height:8px;border-radius:50%;background:{{ liveDotColor }};"></span>{{ liveMapLabel }}</div>
+      <a href="{{ externalMapUrl }}" target="_blank" rel="noopener" style="position:absolute; right:22px; bottom:22px; z-index:5; background:#0d0d0d; color:#fafaf7; border-radius:999px; padding:11px 16px; font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600;">Open directions ↗</a>
+      <div style="position:absolute; left:48px; bottom:40px; z-index:5; background:#fafaf7; border:1px solid #e6e6df; border-radius:12px; padding:16px 20px; box-shadow:0 8px 24px rgba(13,13,13,0.08); max-width:280px;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.08em; color:#6b6b64; margin-bottom:6px;">PREDICTION CONNECTOR · NEXT 60 MIN</div>
+        <div style="display:flex; align-items:flex-end; gap:4px; height:56px;">
+          <sc-for list="{{ bars }}" as="b" hint-placeholder-count="12">
+            <div style="{{ b.style }}" title="{{ b.tip }}"></div>
+          </sc-for>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:10px; color:#9a9a94; margin-top:6px;"><span>{{ forecastMode }}</span><span>+30</span><span>+60</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section style="padding:56px 48px 72px; border-top:1px solid #e6e6df;">
+    <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:28px;">
+      <h2 style="margin:0; font-size:26px; font-weight:700; letter-spacing:-0.02em;">Uber vs. Lyft — {{ whenLabel }}</h2>
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#6b6b64;">{{ routeLabel }}</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr; gap:10px;">
+      <!-- header row -->
+      <div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr 1.4fr; gap:16px; padding:0 20px; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.08em; color:#9a9a94;">
+        <div>VEHICLE</div><div style="text-align:right;">UBER</div><div style="text-align:right;">LYFT</div><div style="text-align:right;">TAXI</div><div style="text-align:right;">BEST PICK</div>
+      </div>
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+        <div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr 1.4fr; gap:16px; align-items:center; background:#ffffff; border:1px solid #e6e6df; border-radius:12px; padding:18px 20px;">
+          <div>
+            <div style="font-size:17px; font-weight:600;">{{ r.name }}</div>
+            <div style="font-size:13px; color:#8a8a82;">{{ r.desc }}</div>
+          </div>
+          <div style="text-align:right; font-size:19px; font-weight:600;">{{ r.uber }}</div>
+          <div style="text-align:right; font-size:19px; font-weight:600;">{{ r.lyft }}</div>
+          <div style="text-align:right; font-size:19px; font-weight:600;">{{ r.taxi }}</div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button onClick="{{ r.book }}" disabled="{{ r.disabled }}" style="{{ r.badgeStyle }}">{{ r.badge }}</button>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="margin-top:20px; font-size:13px; color:#8a8a82; font-family:'IBM Plex Mono',monospace;">{{ savingsLine }}</div>
+    <div style="margin-top:8px; font-size:11px; color:#8a8a82; font-family:'IBM Plex Mono',monospace;">{{ sourceLine }}</div>
+  </section>
+
+  <!-- Footer strip -->
+  <footer style="background:#0d0d0d; color:#8a8a82; padding:20px 48px; display:flex; justify-content:space-between; font-size:13px;">
+    <div>© 2026 Rodeo — not affiliated with Uber or Lyft</div>
+    <div style="display:flex; gap:24px;"><a href="#" style="color:#8a8a82;">Privacy</a><a href="#" style="color:#8a8a82;">Terms</a></div>
+  </footer>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;accentColor&quot;: { &quot;editor&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#2b3a78&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;options&quot;: [&quot;#2b3a78&quot;, &quot;#b3402a&quot;, &quot;#1d6b4f&quot;, &quot;#7a4bd6&quot;] },
+  &quot;surgeNow&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot; }
+}">
+class Component extends DCLogic {
+  state = {
+    when: 'scheduled', scheduledTime: '16:30', pickup: 'Current location', dest: 'Columbia University', loading: false,
+    error: '', response: null, forecast: null, recommendation: null, sourceStatus: [],
+    liveLocation: null, locationStatus: 'Finding live location…', routeMapStatus: 'Loading route…'
+  };
+
+  locations = [
+    { id:'times-square', label:'Times Square', lat:40.758, lng:-73.9855, zone_id:'midtown', tlc_zone:230 },
+    { id:'columbia', label:'Columbia University', lat:40.8075, lng:-73.9626, zone_id:'upper-manhattan', tlc_zone:166 },
+    { id:'jfk', label:'JFK Airport', lat:40.6413, lng:-73.7781, zone_id:'jfk', tlc_zone:132 },
+    { id:'barclays', label:'Barclays Center', lat:40.6826, lng:-73.9754, zone_id:'downtown-brooklyn', tlc_zone:181 },
+    { id:'yankee', label:'Yankee Stadium', lat:40.8296, lng:-73.9262, zone_id:'south-bronx', tlc_zone:247 },
+    { id:'wall-street', label:'Wall Street', lat:40.7069, lng:-74.0095, zone_id:'lower-manhattan', tlc_zone:87 },
+    { id:'lga', label:'LaGuardia Airport', lat:40.7769, lng:-73.874, zone_id:'lga', tlc_zone:138 }
+  ];
+
+  componentDidMount() {
+    this.loadSourceStatus();
+    setTimeout(() => this.initMap(), 0);
+    this.startLiveLocation();
+  }
+
+  componentWillUnmount() {
+    if (this.locationWatchId != null && navigator.geolocation) navigator.geolocation.clearWatch(this.locationWatchId);
+    if (this.mapUpdateTimer) clearTimeout(this.mapUpdateTimer);
+    if (this.map) this.map.remove();
+  }
+
+  matchLocation(value) {
+    const query = String(value ?? '').trim().toLowerCase();
+    return this.locations.find(loc => loc.id === query || loc.label.toLowerCase() === query)
+      ?? this.locations.find(loc => loc.label.toLowerCase().includes(query) || query.includes(loc.label.toLowerCase()));
+  }
+
+  startLiveLocation() {
+    if (!navigator.geolocation) {
+      this.setState({ locationStatus:'Live location is not supported by this browser' });
+      return;
+    }
+    if (this.locationWatchId != null) navigator.geolocation.clearWatch(this.locationWatchId);
+    this.setState({ locationStatus:'Waiting for location permission…' });
+    this.locationWatchId = navigator.geolocation.watchPosition(
+      position => {
+        const liveLocation = {
+          lat:position.coords.latitude, lng:position.coords.longitude, label:'Current location',
+          zone_id:'current', tlc_zone:79, accuracy:Math.round(position.coords.accuracy)
+        };
+        this.setState({
+        liveLocation,
+        pickup:'Current location',
+        locationStatus:`Live location · ±${Math.round(position.coords.accuracy)} m`,
+        error:''
+        });
+        this.scheduleMapUpdate();
+      },
+      error => this.setState({
+        locationStatus:error.code === 1 ? 'Click to allow live location' : 'Live location unavailable — click to retry'
+      }),
+      { enableHighAccuracy:true, maximumAge:15000, timeout:12000 }
+    );
+  }
+
+  initMap() {
+    const container = document.getElementById('rodeo-live-map');
+    if (!container || !window.L || this.map) return;
+    this.map = window.L.map(container, { zoomControl:true }).setView([40.73, -73.94], 11);
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom:19,
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(this.map);
+    setTimeout(() => {
+      this.map.invalidateSize();
+      this.updateMap();
+    }, 50);
+  }
+
+  scheduleMapUpdate() {
+    if (this.mapUpdateTimer) clearTimeout(this.mapUpdateTimer);
+    this.mapUpdateTimer = setTimeout(() => this.updateMap(), 450);
+  }
+
+  selectedPoints() {
+    const wantsLive = this.state.pickup.trim().toLowerCase() === 'current location';
+    return {
+      pickup:wantsLive ? (this.state.liveLocation ?? this.locations[0]) : (this.matchLocation(this.state.pickup) ?? this.locations[0]),
+      dropoff:this.matchLocation(this.state.dest) ?? this.locations[1],
+      isLive:wantsLive && Boolean(this.state.liveLocation)
+    };
+  }
+
+  departureDate() {
+    const now = new Date();
+    if (this.state.when === 'now') return now;
+    if (this.state.when === 'm10' || this.state.when === 'm30') {
+      return new Date(now.getTime() + (this.state.when === 'm10' ? 10 : 30) * 60000);
+    }
+    const [hours, minutes] = String(this.state.scheduledTime || '16:30').split(':').map(Number);
+    const departure = new Date(now);
+    departure.setHours(hours, minutes, 0, 0);
+    if (departure <= now) departure.setDate(departure.getDate() + 1);
+    return departure;
+  }
+
+  async updateMap() {
+    if (!this.map || !window.L) return;
+    const { pickup, dropoff, isLive } = this.selectedPoints();
+    const pickupLatLng = [pickup.lat, pickup.lng];
+    const dropoffLatLng = [dropoff.lat, dropoff.lng];
+    if (!this.pickupMarker) {
+      this.pickupMarker = window.L.circleMarker(pickupLatLng, {
+        radius:9, color:'#ffffff', weight:3, fillColor:isLive ? '#1d6b4f' : '#2b3a78', fillOpacity:1
+      }).addTo(this.map);
+    } else {
+      this.pickupMarker.setLatLng(pickupLatLng).setStyle({ fillColor:isLive ? '#1d6b4f' : '#2b3a78' });
+    }
+    this.pickupMarker.bindTooltip(isLive ? 'Your live location' : pickup.label, { permanent:false });
+    if (!this.dropoffMarker) {
+      this.dropoffMarker = window.L.circleMarker(dropoffLatLng, {
+        radius:9, color:'#ffffff', weight:3, fillColor:'#b3402a', fillOpacity:1
+      }).addTo(this.map);
+    } else {
+      this.dropoffMarker.setLatLng(dropoffLatLng);
+    }
+    this.dropoffMarker.bindTooltip(dropoff.label, { permanent:false });
+
+    const routeKey = [pickup.lat, pickup.lng, dropoff.lat, dropoff.lng].map(value => Number(value).toFixed(4)).join(':');
+    if (routeKey === this.lastRouteKey) return;
+    this.lastRouteKey = routeKey;
+
+    const requestNumber = (this.routeRequestNumber ?? 0) + 1;
+    this.routeRequestNumber = requestNumber;
+    this.setState({ routeMapStatus:'Routing…' });
+    try {
+      const params = new URLSearchParams({
+        plat:String(pickup.lat), plng:String(pickup.lng), dlat:String(dropoff.lat), dlng:String(dropoff.lng)
+      });
+      const response = await fetch(`/v1/routes/live?${params}`);
+      const route = await response.json();
+      if (!response.ok) throw new Error(route.error ?? 'Route unavailable');
+      if (requestNumber !== this.routeRequestNumber) return;
+      const points = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+      if (this.routeLayer) this.routeLayer.remove();
+      this.routeLayer = window.L.polyline(points, { color:'#2b3a78', weight:6, opacity:.9, lineCap:'round' }).addTo(this.map);
+      this.map.fitBounds(this.routeLayer.getBounds(), { padding:[45, 45], maxZoom:15 });
+      this.setState({
+        routeMapStatus:`${route.quality === 'ROUTED' ? 'Live driving route' : 'Demo route'} · ${(route.distance_m/1609.344).toFixed(1)} mi · ~${Math.round(route.duration_s/60)} min`
+      });
+    } catch (_) {
+      if (requestNumber !== this.routeRequestNumber) return;
+      const points = [pickupLatLng, dropoffLatLng];
+      if (this.routeLayer) this.routeLayer.remove();
+      this.routeLayer = window.L.polyline(points, { color:'#2b3a78', weight:6, opacity:.75, dashArray:'10 10' }).addTo(this.map);
+      this.map.fitBounds(this.routeLayer.getBounds(), { padding:[45, 45], maxZoom:15 });
+      this.setState({ routeMapStatus:'Demo route · routing service unavailable' });
+    }
+  }
+
+  async loadSourceStatus() {
+    try {
+      const response = await fetch('/v1/data-sources');
+      if (response.ok) this.setState({ sourceStatus: (await response.json()).sources ?? [] });
+    } catch (_) {}
+  }
+
+  async fetchQuotes() {
+    if (this.state.loading) return;
+    const wantsLive = this.state.pickup.trim().toLowerCase() === 'current location';
+    const pickup = wantsLive ? this.state.liveLocation : this.matchLocation(this.state.pickup);
+    const dropoff = this.matchLocation(this.state.dest);
+    if (!pickup) {
+      this.startLiveLocation();
+      this.setState({ error:wantsLive ? 'Allow location access, then try again.' : 'Choose a pickup from the suggested NYC locations.' });
+      return;
+    }
+    if (!dropoff) return this.setState({ error:'Choose Columbia, JFK, LGA, Times Square, Wall Street, Barclays Center, or Yankee Stadium.' });
+    if (pickup.lat === dropoff.lat && pickup.lng === dropoff.lng) return this.setState({ error:'Choose two different locations.' });
+    this.setState({ loading:true, error:'' });
+    try {
+      let deviceId = localStorage.getItem('rodeo-device-id');
+      if (!deviceId) {
+        deviceId = crypto.randomUUID();
+        localStorage.setItem('rodeo-device-id', deviceId);
+      }
+      const quoteResponse = await fetch('/v1/quote-requests', {
+        method:'POST', headers:{ 'content-type':'application/json' },
+        body:JSON.stringify({ pickup, dropoff, device_id:deviceId })
+      });
+      const quoteData = await quoteResponse.json();
+      if (!quoteResponse.ok) throw new Error(quoteData.error ?? 'Could not retrieve estimates.');
+      const departure = this.departureDate();
+      const predictionParams = new URLSearchParams({
+        pickup:String(pickup.tlc_zone ?? 79), dropoff:String(dropoff.tlc_zone ?? 166),
+        hour:String(departure.getHours() + departure.getMinutes()/60),
+        dow:String((departure.getDay() + 6) % 7), scheduled_at:departure.toISOString()
+      });
+      const [forecastResponse, recommendationResponse, sourcesResponse] = await Promise.all([
+        fetch(`/v1/forecast?${predictionParams}`),
+        fetch(`/v1/recommendation?quote_request_id=${encodeURIComponent(quoteData.id)}`),
+        fetch('/v1/data-sources')
+      ]);
+      this.setState({
+        response:quoteData,
+        forecast:forecastResponse.ok ? await forecastResponse.json() : null,
+        recommendation:recommendationResponse.ok ? await recommendationResponse.json() : null,
+        sourceStatus:sourcesResponse.ok ? (await sourcesResponse.json()).sources ?? [] : this.state.sourceStatus,
+        loading:false
+      });
+    } catch (error) {
+      this.setState({ loading:false, error:error instanceof Error ? error.message : 'Quote request failed.' });
+    }
+  }
+
+  async bookQuote(quoteId) {
+    if (!quoteId) return;
+    const target = window.open('about:blank', '_blank');
+    try {
+      const response = await fetch('/v1/handoffs', {
+        method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify({ quote_id:quoteId })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? 'Could not create booking handoff.');
+      if (target) target.location.href = data.url;
+      else window.location.href = data.url;
+    } catch (error) {
+      if (target) target.close();
+      this.setState({ error:error instanceof Error ? error.message : 'Booking handoff failed.' });
+    }
+  }
+
+  renderVals() {
+    const accent = this.props.accentColor ?? '#2b3a78';
+    const when = this.state.when;
+    const departure = this.departureDate();
+    const scheduledLabel = `at ${departure.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' })}`;
+    const whenLabels = { now: 'leaving now', m10: 'in 10 minutes', m30: 'in 30 minutes', scheduled:scheduledLabel };
+
+    const whenOptions = [
+      { key: 'now', label: 'Now' },
+      { key: 'm10', label: '+10 min' },
+      { key: 'm30', label: '+30 min' },
+    ].map(o => ({
+      label: o.label,
+      select: () => this.setState({ when: o.key }),
+      style: `flex:1; padding:11px 0; border-radius:999px; font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600; cursor:pointer; border:1.5px solid ${o.key === when ? '#0d0d0d' : '#d8d8d0'}; background:${o.key === when ? '#0d0d0d' : 'transparent'}; color:${o.key === when ? '#fafaf7' : '#0d0d0d'};`
+    }));
+
+    const response = this.state.response;
+    const quotes = response?.quotes ?? [];
+    const byTier = tier => quotes.find(quote => quote.tier === tier);
+    const price = quote => quote ? `$${(quote.price_low_cents/100).toFixed(0)}–$${(quote.price_high_cents/100).toFixed(0)}` : '—';
+    const rowDefs = [
+      { name:'Standard', tiers:['uberx','lyft_standard','taxi'] },
+      { name:'XL', tiers:['uber_xl','lyft_xl'] },
+      { name:'Premium', tiers:['uber_black','lyft_black'] }
+    ];
+    let totalSave = 0;
+    const rows = rowDefs.map(def => {
+      const options = def.tiers.map(byTier).filter(Boolean);
+      const winner = [...options].sort((a,b) => a.price_high_cents - b.price_high_cents)[0];
+      const high = options.length ? Math.max(...options.map(q => q.price_high_cents)) : 0;
+      const low = options.length ? Math.min(...options.map(q => q.price_high_cents)) : 0;
+      totalSave += high - low;
+      const qualities = [...new Set(options.map(q => q.quality === 'SCRAPED_ESTIMATE' ? 'WEB' : 'MODEL'))].join(' + ');
+      return {
+        name:def.name,
+        desc: options.length ? `${qualities} · final price confirmed in app` : 'Run a search to load estimates',
+        uber:price(byTier(def.tiers[0])), lyft:price(byTier(def.tiers[1])), taxi:price(byTier(def.tiers[2])),
+        badge:winner ? `${winner.provider === 'curb' ? 'Taxi' : winner.provider[0].toUpperCase()+winner.provider.slice(1)} · $${(winner.price_high_cents/100).toFixed(0)}` : 'No quote yet',
+        book:() => winner && this.bookQuote(winner.id), disabled:!winner,
+        badgeStyle:`border:none; cursor:${winner ? 'pointer' : 'default'}; background:${winner ? accent : '#d8d8d0'}; color:${winner ? '#fafaf7' : '#6b6b64'}; font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; padding:7px 12px; border-radius:999px;`
+      };
+    });
+
+    const forecast = this.state.forecast;
+    const hasForecast = forecast?.mode === 'forecast' && forecast.horizons?.length;
+    const curve = hasForecast
+      ? Array.from({length:12}, (_,i) => forecast.horizons.find(h => h.minutes >= (i+1)*5)?.multiplier_range?.[1] ?? 1)
+      : Array(12).fill(1);
+    const minI = curve.indexOf(Math.min(...curve));
+    const bars = curve.map((m,i) => ({
+      style: `flex:1; border-radius:3px 3px 0 0; height:${hasForecast ? Math.max(20,Math.min(100,Math.round((m-0.8)/0.8*100))) : 35}%; background:${hasForecast && i===minI ? accent : '#d8d8d0'};`,
+      tip: hasForecast ? `+${(i+1)*5} min · up to ${m}x` : 'Prediction service connected in history-only mode'
+    }));
+
+    const scrapedCount = quotes.filter(q => q.quality === 'SCRAPED_ESTIMATE').length;
+    const predictedUber = forecast?.providers?.Uber?.now;
+    const predictedLyft = forecast?.providers?.Lyft?.now;
+    const hint = this.state.loading
+      ? { tag:'PREDICTING', text:`Running the live route and TLC model ${whenLabels[when]}…`, bg:accent }
+      : this.state.error
+        ? { tag:'ERROR', text:this.state.error, bg:'#b3402a' }
+        : response
+          ? hasForecast && predictedUber && predictedLyft
+            ? { tag:'PREDICTED', text:`${whenLabels[when]}: Uber $${predictedUber.fare_low.toFixed(0)}–$${predictedUber.fare_high.toFixed(0)} · Lyft $${predictedLyft.fare_low.toFixed(0)}–$${predictedLyft.fare_high.toFixed(0)}.`, bg:accent }
+          : when !== 'now' && !hasForecast
+            ? { tag:'HISTORY', text:'The prediction connector is live in history-only mode. Current estimates remain visible until the model supplies horizons.', bg:accent }
+            : { tag:scrapedCount ? 'WEB' : 'MODEL', text:`${scrapedCount} route estimates came from public web data; every unavailable tier fell back safely.`, bg:accent }
+          : { tag:'READY', text:'Choose a route, then lasso current public estimates and transparent fallbacks.', bg:accent };
+    const { pickup:pickupLoc, dropoff:destLoc, isLive } = this.selectedPoints();
+    const externalMapUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${pickupLoc.lat},${pickupLoc.lng}`)}&destination=${encodeURIComponent(`${destLoc.lat},${destLoc.lng}`)}&travelmode=driving`;
+    const sourceSummary = this.state.sourceStatus.map(source => `${source.source}:${source.status}`).join(' · ');
+    const routeLabel = response
+      ? `${response.trip.pickup.label} → ${response.trip.dropoff.label} · ${(response.trip.route.distance_m/1609.344).toFixed(1)} mi · ~${Math.round(response.trip.route.duration_traffic_s/60)} min`
+      : `${pickupLoc.label} → ${destLoc.label}`;
+    return {
+      accent, accent2: accent,
+      locations:this.locations, pickup: this.state.pickup, dest: this.state.dest,
+      onPickup: e => {
+        const pickup = e.target.value;
+        this.setState({ pickup });
+        this.scheduleMapUpdate();
+      },
+      onDest: e => {
+        const dest = e.target.value;
+        this.setState({ dest });
+        this.scheduleMapUpdate();
+      },
+      scheduledTime:this.state.scheduledTime,
+      onScheduledTime:e => this.setState({ scheduledTime:e.target.value || '16:30', when:'scheduled' }),
+      scheduledStyle:`display:flex;align-items:center;background:#efefe9;border:${when === 'scheduled' ? '1.5px solid #0d0d0d' : '1.5px solid transparent'};border-radius:10px;padding:11px 14px;cursor:pointer;`,
+      requestLocation:() => this.startLiveLocation(), locationStatus:this.state.locationStatus,
+      liveDotColor:isLive ? '#1d6b4f' : '#d49a2a', liveMapLabel:this.state.routeMapStatus,
+      externalMapUrl,
+      fetchQuotes:() => this.fetchQuotes(), loading:this.state.loading,
+      buttonLabel:this.state.loading ? 'Lassoing prices…' : response ? 'Refresh prices' : 'Lasso the best price',
+      buttonOpacity:this.state.loading ? 0.65 : 1,
+      statusText:this.state.error || (response ? `Updated ${new Date(response.generated_at).toLocaleTimeString()} · ${quotes.length} quotes` : 'No account or API key required'),
+      statusColor:this.state.error ? '#b3402a' : '#6b6b64',
+      whenOptions, whenLabel: whenLabels[when],
+      hintTag: hint.tag, hintText: hint.text, hintBg: hint.bg,
+      rows, bars, forecastMode:hasForecast ? 'LIGHTGBM' : 'HISTORY ONLY', routeLabel,
+      loadingOverlayStyle:`position:fixed;inset:0;z-index:9999;display:${this.state.loading ? 'flex' : 'none'};flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(13,13,13,.94);color:#fafaf7;`,
+      savingsLine: response ? `Choosing the lowest high-end estimate across these categories can save up to $${(totalSave/100).toFixed(2)} ${whenLabels[when]}.` : 'Run a route search to compare providers.',
+      sourceLine:sourceSummary ? `SOURCE HEALTH · ${sourceSummary}` : 'SOURCE HEALTH · checking adapters…'
+    };
+  }
+}
+
+</script>
+</body>
+</html>
