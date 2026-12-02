@@ -21,12 +21,16 @@ import math
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 ROOT = Path(__file__).parent
 app = FastAPI(title="Rodeo surge API")
-app.mount("/public", StaticFiles(directory=ROOT / "public"), name="public")
+# Local dev serves public/ from here. On Vercel, public/ is a separate static
+# build (vercel.json) and isn't bundled into this function, so only mount it
+# when present; mounting a missing directory crashes the app on import.
+if (ROOT / "public").is_dir():
+    app.mount("/public", StaticFiles(directory=ROOT / "public"), name="public")
 
 with open(ROOT / "data" / "model_bundle.json") as f:
     BUNDLE = json.load(f)
@@ -280,7 +284,7 @@ def forecast(pickup: int, dropoff: int, hour: float, dow: int, scheduled_at: str
 
 @app.get("/favicon.ico")
 def favicon():
-    return FileResponse(ROOT / "public" / "favicon.png", media_type="image/png")
+    return RedirectResponse("/public/favicon.png", status_code=308)
 
 
 @app.get("/")
