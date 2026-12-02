@@ -1,9 +1,11 @@
 {
   "builds": [
     { "src": "app.py", "use": "@vercel/python" },
+    { "src": "public/*", "use": "@vercel/static" },
     { "src": "uploads/*.png", "use": "@vercel/static" }
   ],
   "routes": [
+    { "src": "/public/(.*)", "dest": "/public/$1" },
     { "src": "/uploads/(.*)", "dest": "/uploads/$1" },
     { "src": "/(.*)", "dest": "app.py" }
   ]

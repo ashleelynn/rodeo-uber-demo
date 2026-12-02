@@ -1,200 +1,1308 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rodeo — know when to book</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rodeo · Know when to book your NYC ride</title>
+<meta name="description" content="Compare Uber, Lyft and yellow cab prices for any NYC trip, and find out whether waiting a few minutes is cheaper.">
+<meta name="theme-color" content="#EEEDEA">
+<link rel="icon" type="image/png" href="/public/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
-  :root { --accent:#2b3a78; --alert:#b3402a; }
-  body { margin:0; background:#fafaf7; color:#0d0d0d; font-family:'Space Grotesk',sans-serif; -webkit-font-smoothing:antialiased; }
-  a { color:var(--accent); text-decoration:none; } a:hover { color:#0d0d0d; }
-  select { appearance:none; border:none; background:transparent; outline:none; font-family:'Space Grotesk',sans-serif; font-size:16px; flex:1; color:#0d0d0d; cursor:pointer; }
-  .when-btn { flex:1; padding:11px 0; border-radius:999px; font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600; cursor:pointer; border:1.5px solid #d8d8d0; background:transparent; color:#0d0d0d; }
-  .when-btn.active { border-color:#0d0d0d; background:#0d0d0d; color:#fafaf7; }
-  .when-btn:hover { border-color:#0d0d0d; }
-  .cta { background:#0d0d0d; color:#fafaf7; border:none; border-radius:10px; padding:16px; font-size:16px; font-weight:600; font-family:'Space Grotesk',sans-serif; cursor:pointer; }
-  .cta:hover { background:var(--accent); }
-  .badge { background:var(--accent); color:#fafaf7; font-size:13px; font-weight:600; padding:6px 12px; border-radius:999px; }
-  .mono { font-family:'IBM Plex Mono',monospace; }
+/* ───────────────────────── Tokens ───────────────────────── */
+:root {
+  --bg: #EEEDEA;
+  --surface: #FFFFFF;
+  --surface-2: #F4F3F0;
+  --surface-3: #E6E4DF;
+  --ink: #111110;
+  --ink-2: #55544F;
+  --ink-3: #74736C;
+  --line: #E3E1DC;
+  --dark: #151515;
+  --dark-2: #262625;
+  --dark-ink-2: #BDBCB6;
+  --yellow: #FFF04D;
+  --yellow-deep: #F5E200;
+  --danger: #B42318;
+
+  --r-xl: 32px;
+  --r-lg: 24px;
+  --r-md: 16px;
+  --r-sm: 12px;
+  --pill: 999px;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px;
+
+  --shadow-float: 0 1px 2px rgba(17,17,16,.06), 0 28px 56px -20px rgba(17,17,16,.28);
+  --shadow-soft: 0 1px 2px rgba(17,17,16,.05), 0 8px 24px -12px rgba(17,17,16,.18);
+  --ease: cubic-bezier(.22,.8,.24,1);
+
+  --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --font-ui: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --header-h: 80px;
+  --panel-w: 440px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-ui); font-size: 15px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--yellow); border-radius: 10px; }
+svg.i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ───────────────────────── Components ───────────────────────── */
+
+/* Pill CTA with a yellow knob that floods the button on hover */
+.btn-pill {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: space-between; gap: var(--s5);
+  height: 60px; padding: 0 6px 0 28px; border: 0; border-radius: var(--pill);
+  background: var(--ink); color: #FAFAF8; font-weight: 600; font-size: 16px; text-decoration: none;
+  transition: color .35s var(--ease), transform .2s var(--ease);
+}
+.btn-pill::before {
+  content: ""; position: absolute; z-index: -1; top: 6px; right: 6px; bottom: 6px; width: 84px;
+  border-radius: var(--pill); background: var(--yellow);
+  transition: width .5s var(--ease);
+}
+.btn-pill .knob { width: 84px; height: 48px; display: grid; place-items: center; color: var(--ink); }
+.btn-pill:hover, .btn-pill:focus-visible { color: var(--ink); }
+.btn-pill:hover::before, .btn-pill:focus-visible::before { width: calc(100% - 12px); }
+.btn-pill:active { transform: scale(.985); }
+.btn-pill[disabled] { opacity: .55; cursor: progress; }
+.btn-pill--light { background: var(--surface); color: var(--ink); }
+.btn-pill--sm { height: 48px; padding-left: 22px; font-size: 15px; }
+.btn-pill--sm::before { top: 5px; right: 5px; bottom: 5px; width: 58px; }
+.btn-pill--sm .knob { width: 58px; height: 38px; }
+.btn-pill--block { width: 100%; }
+
+.btn-circle {
+  width: 48px; height: 48px; flex: none; display: grid; place-items: center;
+  border-radius: 50%; border: 0; background: var(--yellow); color: var(--ink);
+  transition: transform .2s var(--ease), background .2s var(--ease);
+}
+.btn-circle:hover { transform: scale(1.06); }
+.btn-circle--dark { background: var(--ink); color: #FAFAF8; }
+.btn-circle--light { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-soft); }
+.btn-circle--ghost { background: var(--surface-2); }
+.btn-circle--sm { width: 40px; height: 40px; }
+.btn-circle--sm svg.i { width: 18px; height: 18px; }
+
+.btn-text { border: 0; background: none; padding: var(--s2) 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Segmented capsule (dark track, white active pill) */
+.seg { display: flex; gap: 4px; padding: 6px; background: var(--dark); border-radius: var(--pill); }
+.seg > * {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--pill);
+  background: transparent; color: var(--dark-ink-2); font-weight: 500; font-size: 15px; text-decoration: none; white-space: nowrap;
+  transition: background .3s var(--ease), color .3s var(--ease);
+}
+.seg > *:hover { color: #FAFAF8; }
+.seg > [aria-pressed="true"], .seg > [aria-current="true"] { background: #FAFAF8; color: var(--ink); }
+
+/* Chips */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px;
+  border: 0; border-radius: var(--pill); background: var(--surface-2); color: var(--ink);
+  font-size: 14px; font-weight: 500; white-space: nowrap; transition: background .2s var(--ease);
+}
+.chip:hover { background: var(--surface-3); }
+.chip svg.i { width: 16px; height: 16px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px;
+  border-radius: var(--pill); background: var(--surface-2); font-size: 12px; font-weight: 600; letter-spacing: .01em;
+}
+.tag--yellow { background: var(--yellow); color: var(--ink); }
+.tag--dark { background: var(--ink); color: #FAFAF8; }
+.tag--on-dark { background: rgba(255,255,255,.12); color: #FAFAF8; }
+
+.card { background: var(--surface); border-radius: var(--r-lg); }
+
+/* ───────────────────────── Header ───────────────────────── */
+.topbar {
+  position: sticky; top: 0; z-index: 1000; height: var(--header-h);
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s5);
+  padding: 0 var(--s6); background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; justify-self: start; }
+.brand img { width: 52px; height: auto; display: block; }
+.brand span { font-family: var(--font-display); font-weight: 600; font-size: 24px; letter-spacing: -0.035em; }
+.topbar .seg { min-width: 420px; }
+.topbar .seg > * { height: 42px; font-size: 14px; }
+.topbar-cta { justify-self: end; }
+
+/* ───────────────────────── Hero / app ───────────────────────── */
+.hero { position: relative; isolation: isolate; z-index: 0; height: calc(100svh - var(--header-h)); min-height: 720px; padding: 0 var(--s5) var(--s5); }
+.map-shell { position: absolute; isolation: isolate; inset: 0 var(--s5) var(--s5); border-radius: var(--r-xl); overflow: hidden; background: #E9E8E4; }
+#map { position: absolute; inset: 0; }
+.map-shell.is-picking #map { cursor: crosshair; }
+.leaflet-container { font-family: var(--font-ui); background: #E9E8E4; }
+.leaflet-tile-pane { filter: grayscale(1) brightness(1.06) contrast(.88); } /* quiet, monochrome basemap so the route and pins lead */
+.leaflet-control-attribution { border-radius: 10px 0 0 0; font-size: 11px; background: rgba(255,255,255,.8) !important; }
+
+.map-zoom { position: absolute; right: var(--s5); bottom: var(--s7); z-index: 500; display: flex; flex-direction: column; gap: var(--s2); }
+.map-chip {
+  position: absolute; top: var(--s5); right: var(--s5); z-index: 500;
+  display: none; align-items: center; gap: var(--s3); padding: 8px 8px 8px 18px; min-height: 52px;
+  border-radius: var(--pill); background: var(--surface); box-shadow: var(--shadow-soft); font-weight: 500;
+}
+.map-chip.is-visible { display: inline-flex; }
+.map-chip .sep { width: 4px; height: 4px; border-radius: 50%; background: var(--ink-3); }
+.map-hint {
+  position: absolute; left: 50%; bottom: var(--s6); z-index: 600; transform: translate(-50%, 12px);
+  display: inline-flex; align-items: center; gap: var(--s3); padding: 8px 8px 8px 20px; min-height: 56px;
+  border-radius: var(--pill); background: var(--ink); color: #FAFAF8; box-shadow: var(--shadow-float);
+  opacity: 0; pointer-events: none; transition: opacity .25s var(--ease), transform .25s var(--ease);
+}
+.map-hint.is-visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.map-hint .btn-circle { background: var(--dark-2); color: #FAFAF8; }
+
+/* markers */
+.mk { width: 22px; height: 22px; background: var(--ink); border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); display: grid; place-items: center; }
+.mk::after { content: ""; width: 6px; height: 6px; background: #fff; }
+.mk--pick, .mk--pick::after { border-radius: 50%; }
+.mk--drop { border-radius: 5px; }
+.mk--drop::after { border-radius: 1px; }
+.mk--me { width: 18px; height: 18px; border-radius: 50%; background: #2B6FF2; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(43,111,242,.18); }
+.mk--me::after { display: none; }
+
+/* floating panel */
+.panel {
+  position: absolute; z-index: 700; top: var(--s5); left: calc(var(--s5) * 2); bottom: calc(var(--s5) * 2);
+  width: var(--panel-w); display: flex; flex-direction: column;
+  background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--shadow-float); overflow: hidden;
+}
+.panel-scroll { overflow-y: auto; overscroll-behavior: contain; padding: var(--s6) var(--s6) var(--s5); scrollbar-width: thin; }
+.panel h1 { font-size: 34px; line-height: 1.08; }
+.panel .lede { margin-top: var(--s3); color: var(--ink-2); }
+
+/* trip fields */
+.trip { position: relative; margin-top: var(--s5); display: grid; gap: var(--s2); }
+.trip::before { /* connector between the circle and square */
+  content: ""; position: absolute; left: 24px; top: 34px; height: 48px; width: 2px; background: var(--ink); z-index: 2; pointer-events: none;
+}
+.field { position: relative; }
+.field-box {
+  display: flex; align-items: center; gap: var(--s3); height: 60px; padding: 0 6px 0 18px;
+  background: var(--surface-2); border: 2px solid transparent; border-radius: var(--r-md);
+  transition: border-color .2s var(--ease), background .2s var(--ease);
+}
+.field.is-active .field-box { border-color: var(--ink); background: var(--surface); }
+.field-ico { width: 14px; height: 14px; flex: none; border: 2.5px solid var(--ink); background: var(--surface); position: relative; z-index: 3; }
+.field-ico--pick { border-radius: 50%; }
+.field-ico--drop { border-radius: 3px; }
+.field input {
+  flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font-size: 16px; font-weight: 500;
+}
+.field input::placeholder { color: var(--ink-3); font-weight: 400; }
+.field input:focus-visible { box-shadow: none; outline: none; }
+.field-box:focus-within { border-color: var(--ink); background: var(--surface); }
+.field-clear { visibility: hidden; }
+.field.has-value .field-clear { visibility: visible; }
+.swap { position: absolute; right: -14px; top: 50%; transform: translateY(-50%); z-index: 5; box-shadow: var(--shadow-soft); }
+.field-note { min-height: 0; font-size: 13px; color: var(--danger); padding: 0 var(--s2); }
+.field-note:empty { display: none; }
+
+/* suggestions */
+.suggest {
+  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none;
+  background: var(--surface); border-radius: var(--r-md); box-shadow: var(--shadow-float); max-height: 340px; overflow-y: auto;
+}
+.suggest[hidden] { display: none; }
+.suggest li { display: flex; align-items: center; gap: var(--s3); padding: 10px 12px; border-radius: var(--r-sm); cursor: pointer; }
+.suggest li[aria-selected="true"], .suggest li:hover { background: var(--surface-2); }
+.suggest .ico { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); flex: none; }
+.suggest li[aria-selected="true"] .ico, .suggest li:hover .ico { background: var(--surface); }
+.suggest .ico--dark { background: var(--ink) !important; color: #FAFAF8; }
+.suggest b { display: block; font-weight: 500; }
+.suggest small { display: block; font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.suggest .meta { min-width: 0; }
+.suggest .divider { height: 1px; margin: 4px 12px; padding: 0; background: var(--line); pointer-events: none; }
+.suggest .status { color: var(--ink-3); font-size: 14px; cursor: default; }
+.suggest .status:hover { background: none; }
+
+.chips-row { display: flex; gap: var(--s2); overflow-x: auto; margin: var(--s4) calc(var(--s6) * -1) 0; padding: 2px var(--s6); scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--s6), #000 calc(100% - var(--s6)), transparent 100%); }
+.chips-row::-webkit-scrollbar { display: none; }
+
+.when { margin-top: var(--s5); display: grid; gap: var(--s3); }
+.label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.when-time { display: flex; align-items: center; gap: var(--s3); height: 52px; padding: 0 var(--s4); border-radius: var(--r-md); background: var(--surface-2); }
+.when-time[hidden] { display: none; }
+.when-time input { flex: 1; border: 0; background: transparent; font-size: 15px; font-weight: 500; outline: none; }
+.form-actions { margin-top: var(--s5); }
+
+/* results */
+.results { margin-top: var(--s6); display: grid; gap: var(--s4); }
+.results:empty { display: none; }
+.verdict { border-radius: var(--r-lg); padding: var(--s5); display: grid; gap: var(--s3); }
+.verdict--wait { background: var(--yellow); }
+.verdict--book { background: var(--ink); color: #FAFAF8; }
+.verdict > .tag { justify-self: start; }
+.verdict h2 { font-size: 30px; line-height: 1.1; }
+.verdict p { font-size: 15px; }
+.verdict--book p { color: var(--dark-ink-2); }
+.verdict--book strong { color: #FAFAF8; }
+.verdict .extra { display: flex; gap: var(--s2); align-items: flex-start; padding-top: var(--s3); border-top: 1px solid rgba(17,17,16,.15); font-size: 14px; }
+.verdict--book .extra { border-top-color: rgba(255,255,255,.14); }
+.verdict .extra svg.i { width: 18px; height: 18px; margin-top: 2px; }
+.verdict .actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s1); }
+
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin-top: var(--s2); }
+.section-head h3 { font-size: 18px; }
+.section-head span { font-size: 13px; color: var(--ink-3); }
+
+.options { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.option {
+  display: grid; grid-template-columns: 44px 1fr auto 40px; align-items: center; gap: var(--s3);
+  padding: 12px 12px 12px 12px; border-radius: var(--r-md); background: var(--surface-2);
+}
+.option.is-best { background: var(--yellow); }
+.disc { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #FAFAF8; font-family: var(--font-display); font-weight: 600; font-size: 17px; }
+.option .who b { display: flex; align-items: center; gap: var(--s2); font-weight: 600; }
+.option .who small { display: block; color: var(--ink-2); font-size: 13px; }
+.option .price { text-align: right; }
+.option .price b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 22px; line-height: 1.1; }
+.option .price small { font-size: 12px; color: var(--ink-2); }
+.option .btn-circle { width: 40px; height: 40px; background: var(--surface); text-decoration: none; }
+.option .btn-circle svg.i { width: 18px; height: 18px; }
+.option.is-best .btn-circle { background: var(--ink); color: #FAFAF8; }
+.option .spacer { width: 40px; }
+
+.chart-card { padding: var(--s5) var(--s4) var(--s4); background: var(--surface-2); border-radius: var(--r-lg); }
+.chart-card h3 { font-size: 16px; padding: 0 var(--s2); }
+.chart-card p { font-size: 13px; color: var(--ink-2); padding: 0 var(--s2); }
+.chart { width: 100%; height: auto; display: block; margin-top: var(--s3); overflow: visible; }
+.chart text { font-family: var(--font-ui); font-size: 11px; fill: var(--ink-3); }
+.chart .val { font-weight: 600; fill: var(--ink); font-size: 12px; }
+.chart .dot { cursor: pointer; outline: none; }
+.chart .dot:focus-visible .hit { stroke: var(--ink); stroke-width: 2; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--s4); padding: var(--s2) var(--s2) 0; font-size: 12px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; }
+
+.slot-picker { display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--s6) * -1); padding: 2px var(--s6); }
+.slot-picker::-webkit-scrollbar { display: none; }
+.slot-picker .chip[aria-pressed="true"] { background: var(--ink); color: #FAFAF8; }
+.slot-picker .chip .dotmark { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 1.5px var(--ink); }
+
+.trip-meta { font-size: 13px; color: var(--ink-2); display: grid; gap: var(--s1); padding: 0 var(--s1); }
+.trip-meta strong { color: var(--ink); font-weight: 600; }
+
+.empty { padding: var(--s5); border-radius: var(--r-lg); background: var(--surface-2); color: var(--ink-2); font-size: 14px; }
+.error { padding: var(--s5); border-radius: var(--r-lg); background: #FCEDEA; color: #5A130C; display: grid; gap: var(--s3); }
+.error strong { font-weight: 600; }
+
+.skel { border-radius: var(--r-md); background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* ───────────────────────── How it works ───────────────────────── */
+.section { padding: var(--s9) var(--s6) var(--s8); max-width: 1280px; margin: 0 auto; }
+.section-intro { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); align-items: end; margin-bottom: var(--s7); }
+.eyebrow { display: inline-flex; margin-bottom: var(--s4); }
+.section-intro h2 { font-size: clamp(36px, 4.6vw, 60px); line-height: 1.02; }
+.section-intro p { font-size: 17px; color: var(--ink-2); max-width: 46ch; justify-self: end; }
+
+.steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s5); list-style: none; margin: 0; padding: 0; }
+.step { border-radius: var(--r-xl); background: var(--surface); padding: var(--s4); display: grid; grid-template-rows: auto 1fr; }
+.step--dark { background: var(--dark); color: #FAFAF8; }
+.step--yellow { background: var(--yellow); }
+.step-visual { height: 240px; border-radius: var(--r-lg); background: var(--surface-2); display: grid; place-items: center; overflow: hidden; position: relative; }
+.step--dark .step-visual { background: var(--dark-2); }
+.step--yellow .step-visual { background: rgba(255,255,255,.45); }
+.step-body { padding: var(--s5) var(--s4) var(--s4); display: grid; gap: var(--s3); align-content: start; }
+.step-body .n { font-family: var(--font-display); font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: #FAFAF8; }
+.step--dark .step-body .n { background: var(--yellow); color: var(--ink); }
+.step h3 { font-size: 24px; line-height: 1.15; }
+.step p { color: var(--ink-2); }
+.step--dark p { color: var(--dark-ink-2); }
+.step--yellow p { color: #3D3A10; }
+
+/* mini visuals */
+.mv-fields { width: 78%; display: grid; gap: 10px; position: relative; }
+.mv-fields .f { height: 52px; border-radius: 14px; background: var(--surface); display: flex; align-items: center; gap: 12px; padding: 0 16px; font-weight: 500; font-size: 15px; }
+.mv-fields .f.is-active { box-shadow: inset 0 0 0 2px var(--ink); }
+.mv-fields .f i { width: 12px; height: 12px; border: 2.5px solid var(--ink); flex: none; }
+.mv-fields .zone { justify-self: start; margin-top: 4px; }
+
+.mv-band { width: 82%; height: 150px; display: flex; align-items: flex-end; gap: 7px; }
+.mv-band .b { flex: 1; position: relative; display: flex; justify-content: center; height: 100%; }
+.mv-band .b::before { content: ""; position: absolute; bottom: var(--lo); height: calc(var(--hi) - var(--lo)); width: 100%; border-radius: 6px; background: rgba(255,255,255,.14); }
+.mv-band .b::after { content: ""; position: absolute; bottom: var(--mid); width: 100%; height: 4px; border-radius: 2px; background: #FAFAF8; }
+.mv-band .b.is-best::after { background: var(--yellow); height: 6px; }
+.mv-legend { position: absolute; top: 16px; left: 16px; display: flex; gap: 6px; }
+
+.mv-rows { width: 80%; display: grid; gap: 8px; }
+.mv-rows .r { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px 0 8px; border-radius: 14px; background: var(--surface); font-weight: 500; }
+.mv-rows .r .disc { width: 36px; height: 36px; font-size: 14px; }
+.mv-rows .r b { margin-left: auto; font-family: var(--font-display); font-weight: 600; }
+.mv-rows .r.is-best { background: var(--yellow); }
+
+.mv-toast { width: 84%; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow-soft); padding: 14px 10px 14px 18px; display: flex; align-items: center; gap: 14px; }
+.mv-toast .t b { display: block; font-weight: 600; }
+.mv-toast .t small { color: var(--ink-2); font-size: 13px; }
+.mv-toast .btn-pill { margin-left: auto; pointer-events: none; }
+
+/* ───────────────────────── The model ───────────────────────── */
+.model { background: var(--dark); color: #FAFAF8; border-radius: var(--r-xl); margin: 0 var(--s5); }
+.model .section { padding-top: var(--s8); }
+.model .section-intro p { color: var(--dark-ink-2); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s4); }
+.stat { border-radius: var(--r-lg); background: var(--dark-2); padding: var(--s5); display: grid; gap: var(--s2); align-content: start; min-height: 180px; }
+.stat b { font-family: var(--font-display); font-weight: 600; font-size: 44px; line-height: 1; letter-spacing: -0.03em; }
+.stat.is-accent { background: var(--yellow); color: var(--ink); }
+.stat span { color: var(--dark-ink-2); font-size: 14px; }
+.stat.is-accent span { color: #3D3A10; }
+.limits { margin-top: var(--s5); display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--s4); }
+.limits .box { border-radius: var(--r-lg); background: var(--dark-2); padding: var(--s5) var(--s5) var(--s4); }
+.limits h3 { font-size: 20px; margin-bottom: var(--s3); }
+.limits ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s3); }
+.limits li { display: flex; gap: var(--s3); color: var(--dark-ink-2); }
+.limits li svg.i { color: var(--yellow); margin-top: 2px; }
+.limits li strong { color: #FAFAF8; font-weight: 600; }
+
+/* ───────────────────────── Footer ───────────────────────── */
+.footer { max-width: 1280px; margin: 0 auto; padding: var(--s7) var(--s6) var(--s6); display: grid; grid-template-columns: auto 1fr auto; gap: var(--s6); align-items: center; color: var(--ink-2); font-size: 13px; }
+.footer .brand img { width: 40px; }
+.footer .brand span { font-size: 19px; color: var(--ink); }
+.footer a { text-underline-offset: 3px; }
+
+/* ───────────────────────── Responsive ───────────────────────── */
+@media (max-width: 1100px) {
+  .topbar { grid-template-columns: auto 1fr auto; }
+  .topbar .seg { min-width: 0; justify-self: center; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 900px) {
+  :root { --header-h: 68px; }
+  .topbar { padding: 0 var(--s4); grid-template-columns: auto 1fr; }
+  .topbar-cta { display: none; }
+  .topbar .seg { justify-self: end; }
+  .topbar .seg .lbl { display: none; }
+  .topbar .seg > * { padding: 0 14px; }
+  .topbar .seg > [aria-current="true"] .lbl { display: inline; }
+  .brand img { width: 44px; }
+  .brand span { font-size: 21px; }
+
+  .hero { height: auto; min-height: 0; padding: 0 var(--s3) 0; }
+  .map-shell { position: relative; inset: auto; height: 46svh; min-height: 320px; border-radius: var(--r-lg); }
+  .panel { position: relative; inset: auto; width: auto; margin-top: calc(var(--s5) * -1); border-radius: var(--r-lg); box-shadow: var(--shadow-soft); }
+  .panel-scroll { overflow: visible; padding: var(--s5) var(--s4); }
+  .panel h1 { font-size: 28px; }
+  .chips-row, .slot-picker { margin: var(--s4) calc(var(--s4) * -1) 0; padding: 2px var(--s4); }
+  .slot-picker { margin-top: 0; }
+  .map-chip { top: var(--s3); right: var(--s3); left: var(--s3); justify-content: center; }
+  .map-zoom { right: var(--s3); bottom: var(--s6); }
+  .map-zoom .btn-circle { width: 40px; height: 40px; }
+
+  .section { padding: var(--s8) var(--s4) var(--s7); }
+  .section-intro { grid-template-columns: 1fr; gap: var(--s4); }
+  .section-intro p { justify-self: start; }
+  .steps { grid-template-columns: 1fr; }
+  .model { margin: 0 var(--s3); }
+  .limits { grid-template-columns: 1fr; }
+  .footer { grid-template-columns: 1fr; gap: var(--s3); padding: var(--s6) var(--s4); }
+}
+@media (max-width: 520px) {
+  .topbar .seg > [aria-current="true"] .lbl { display: none; }
+  .topbar .seg > * { padding: 0 12px; height: 40px; }
+  .stats { grid-template-columns: 1fr; }
+  .stat { min-height: 0; }
+  .option { grid-template-columns: 40px 1fr auto 36px; gap: 10px; }
+  .disc { width: 40px; height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+}
 </style>
 </head>
 <body>
-<div style="min-height:100vh; display:flex; flex-direction:column;">
 
-  <header style="display:flex; align-items:center; justify-content:space-between; padding:0 48px; height:72px; background:#0d0d0d; color:#fafaf7;">
-    <div style="display:flex; align-items:center; gap:40px;">
-      <div style="font-size:26px; font-weight:700; letter-spacing:-0.02em;">rodeo<span style="color:var(--accent);">.</span></div>
-      <nav style="display:flex; gap:28px; font-size:15px; color:#c9c9c2;">
-        <a href="#" style="color:#c9c9c2;">How it works</a>
-        <a href="#" style="color:#c9c9c2;">Predictions</a>
-        <a href="#" style="color:#c9c9c2;">Cities</a>
-      </nav>
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M10.5 13.5 3 11l1.5-1.5 8 1L17 6a2 2 0 0 1 3 3l-4.5 4.5 1 8L15 23l-2.5-7.5L9 19v3l-1.5 1-1-3.5L3 18.5 4 17h3l3.5-3.5Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><rect x="15.5" y="3.5" width="5" height="5" rx="1"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></symbol>
+  <symbol id="i-steps" viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><path d="m16 16 5 5M17 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-6"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16v3M19 16v3M3 16h18v-4l-2.2-5.2A2 2 0 0 0 17 5.5H7a2 2 0 0 0-1.8 1.3L3 12v4Z"/><path d="M3 12h18"/><circle cx="7.5" cy="14" r=".6"/><circle cx="16.5" cy="14" r=".6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-taxi" viewBox="0 0 24 24"><path d="M9 5.5h6M10 3.5h4M5 16v3M19 16v3M3 16h18v-4l-2.2-5.2a2 2 0 0 0-1.8-1.3H7a2 2 0 0 0-1.8 1.3L3 12v4Z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="#compare" aria-label="Rodeo home">
+    <img src="/public/rodeo-hat.png" alt="" width="52" height="36">
+    <span>rodeo</span>
+  </a>
+  <nav class="seg" aria-label="Sections">
+    <a href="#compare" data-nav="compare" aria-current="true"><svg class="i"><use href="#i-route"/></svg><span class="lbl">Compare</span></a>
+    <a href="#how" data-nav="how"><svg class="i"><use href="#i-steps"/></svg><span class="lbl">How it works</span></a>
+    <a href="#model" data-nav="model"><svg class="i"><use href="#i-chart"/></svg><span class="lbl">The model</span></a>
+  </nav>
+  <a class="btn-pill btn-pill--sm topbar-cta" href="#compare" data-focus-pickup>Price a ride<span class="knob"><svg class="i"><use href="#i-arrow"/></svg></span></a>
+</header>
+
+<main>
+  <!-- ───────────── Compare ───────────── -->
+  <section class="hero" id="compare" aria-label="Compare ride prices">
+    <div class="map-shell" id="mapShell">
+      <div id="map" role="application" aria-label="Map of your trip. Drag the pins to adjust pickup and drop-off."></div>
+      <div class="map-chip num" id="routeChip" aria-live="polite"></div>
+      <div class="map-zoom">
+        <button class="btn-circle btn-circle--light" type="button" id="zoomIn" aria-label="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button>
+        <button class="btn-circle btn-circle--dark" type="button" id="zoomOut" aria-label="Zoom out"><svg class="i"><use href="#i-minus"/></svg></button>
+      </div>
+      <div class="map-hint" id="mapHint" role="status">
+        <span id="mapHintText">Click the map to set your pickup</span>
+        <button class="btn-circle btn-circle--sm" type="button" id="cancelPick" aria-label="Cancel choosing on map"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
     </div>
-    <div style="display:flex; align-items:center; gap:20px; font-size:15px;">
-      <a href="#" style="color:#fafaf7;">Help</a>
-      <a href="#" style="background:#fafaf7; color:#0d0d0d; padding:9px 18px; border-radius:999px; font-weight:600;">Sign in</a>
-    </div>
-  </header>
 
-  <section style="display:grid; grid-template-columns:460px 1fr; min-height:640px;">
-    <div style="padding:48px 44px; display:flex; flex-direction:column; gap:24px; border-right:1px solid #e6e6df; background:#fafaf7;">
-      <h1 style="margin:0; font-size:40px; line-height:1.08; font-weight:700; letter-spacing:-0.03em;">Where — <em style="font-style:normal; color:var(--accent);">and when</em> — are we ridin'?</h1>
-      <p style="margin:0; font-size:15px; color:#6b6b64; line-height:1.5;">Rodeo lassoes Uber and Lyft prices and tells you the cheapest moment to book. NYC, powered by real TLC trip data.</p>
+    <aside class="panel" aria-label="Trip planner">
+      <div class="panel-scroll" id="panelScroll">
+        <h1>Where to, partner?</h1>
+        <p class="lede">Compare Uber, Lyft and a yellow cab for any NYC trip, and find out if waiting a few minutes is cheaper.</p>
 
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <div style="display:flex; align-items:center; gap:12px; background:#efefe9; border:1.5px solid #0d0d0d; border-radius:10px; padding:14px 16px;">
-          <div style="width:9px; height:9px; border-radius:50%; border:2px solid #0d0d0d; flex-shrink:0;"></div>
-          <select id="pickup"></select>
+        <form id="tripForm" novalidate>
+          <div class="trip">
+            <div class="field is-active" data-field="pickup">
+              <div class="field-box">
+                <span class="field-ico field-ico--pick" aria-hidden="true"></span>
+                <label class="sr-only" for="pickupInput">Pickup</label>
+                <input id="pickupInput" type="text" placeholder="Pickup location" autocomplete="off" spellcheck="false"
+                  role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pickupList">
+                <button class="btn-circle btn-circle--sm btn-circle--ghost field-clear" type="button" data-clear="pickup" aria-label="Clear pickup"><svg class="i"><use href="#i-x"/></svg></button>
+              </div>
+              <ul class="suggest" id="pickupList" role="listbox" aria-label="Pickup suggestions" hidden></ul>
+            </div>
+            <div class="field" data-field="dropoff">
+              <div class="field-box">
+                <span class="field-ico field-ico--drop" aria-hidden="true"></span>
+                <label class="sr-only" for="dropoffInput">Drop-off</label>
+                <input id="dropoffInput" type="text" placeholder="Where to?" autocomplete="off" spellcheck="false"
+                  role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dropoffList">
+                <button class="btn-circle btn-circle--sm btn-circle--ghost field-clear" type="button" data-clear="dropoff" aria-label="Clear drop-off"><svg class="i"><use href="#i-x"/></svg></button>
+              </div>
+              <ul class="suggest" id="dropoffList" role="listbox" aria-label="Drop-off suggestions" hidden></ul>
+            </div>
+            <button class="btn-circle btn-circle--sm btn-circle--light swap" type="button" id="swapBtn" aria-label="Swap pickup and drop-off"><svg class="i"><use href="#i-swap"/></svg></button>
+          </div>
+          <p class="field-note" id="fieldNote" role="alert"></p>
+
+          <div class="chips-row" id="popular" aria-label="Popular places"></div>
+
+          <div class="when">
+            <span class="label" id="whenLabel">When are you leaving?</span>
+            <div class="seg" role="group" aria-labelledby="whenLabel">
+              <button type="button" data-when="now" aria-pressed="true"><svg class="i"><use href="#i-clock"/></svg>Leave now</button>
+              <button type="button" data-when="later" aria-pressed="false"><svg class="i"><use href="#i-cal"/></svg>Schedule</button>
+            </div>
+            <label class="when-time" id="whenTime" hidden>
+              <span class="sr-only">Departure date and time (New York time)</span>
+              <svg class="i" aria-hidden="true"><use href="#i-cal"/></svg>
+              <input type="datetime-local" id="departAt" step="300">
+              <span class="tag">NYC time</span>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn-pill btn-pill--block" type="submit" id="submitBtn">
+              <span id="submitLabel">Compare prices</span>
+              <span class="knob"><svg class="i"><use href="#i-arrow"/></svg></span>
+            </button>
+          </div>
+        </form>
+
+        <div class="results" id="results" aria-live="polite"></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ───────────── How it works ───────────── -->
+  <section id="how" aria-labelledby="howTitle">
+    <div class="section">
+      <div class="section-intro">
+        <div>
+          <span class="tag tag--dark eyebrow">How it works</span>
+          <h2 id="howTitle">Two pins in, one honest answer out.</h2>
         </div>
-        <div style="display:flex; align-items:center; gap:12px; background:#efefe9; border:1.5px solid transparent; border-radius:10px; padding:14px 16px;">
-          <div style="width:9px; height:9px; border:2px solid #0d0d0d; flex-shrink:0;"></div>
-          <select id="dropoff"></select>
-        </div>
+        <p>Ride apps show you one price, right now. Rodeo puts Uber, Lyft and a yellow cab side by side and looks an hour ahead, so you know whether to book or wait.</p>
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <div class="mono" style="font-size:12px; letter-spacing:0.08em; color:#6b6b64;">WHEN</div>
-        <div style="display:flex; gap:8px;" id="whenRow">
-          <button class="when-btn active" data-when="now">Now</button>
-          <button class="when-btn" data-when="m10">+10 min</button>
-          <button class="when-btn" data-when="m30">+30 min</button>
-          <button class="when-btn" data-when="m60">+60 min</button>
-        </div>
-        <div id="hint" style="display:none; align-items:center; gap:12px; background:var(--accent); border-radius:10px; padding:12px 16px; color:#fafaf7;">
-          <div class="mono" id="hintTag" style="font-size:12px; background:rgba(255,255,255,0.18); padding:3px 8px; border-radius:6px;">…</div>
-          <div id="hintText" style="font-size:14px; line-height:1.4;">…</div>
-        </div>
-      </div>
+      <ol class="steps">
+        <li class="step">
+          <div class="step-visual" aria-hidden="true">
+            <div class="mv-fields">
+              <div class="f"><i style="border-radius:50%"></i>Union Square</div>
+              <div class="f is-active"><i style="border-radius:3px"></i>JFK Airport</div>
+              <span class="tag zone">Snapped to TLC zone 132</span>
+            </div>
+          </div>
+          <div class="step-body">
+            <span class="n">1</span>
+            <h3>Drop two pins</h3>
+            <p>Search any NYC address, use your location, or click the map. We route the drive with OpenStreetMap and match each end to one of 108 official NYC taxi zones the model was trained on.</p>
+          </div>
+        </li>
 
-      <button class="cta" style="margin-top:auto;" onclick="refresh()">Lasso the best price</button>
-    </div>
+        <li class="step step--dark">
+          <div class="step-visual" aria-hidden="true">
+            <div class="mv-legend"><span class="tag tag--on-dark">p10–p90 band</span><span class="tag tag--yellow">best slot</span></div>
+            <div class="mv-band">
+              <div class="b" style="--lo:30%;--hi:82%;--mid:58%"></div>
+              <div class="b" style="--lo:30%;--hi:84%;--mid:60%"></div>
+              <div class="b" style="--lo:28%;--hi:78%;--mid:55%"></div>
+              <div class="b" style="--lo:24%;--hi:72%;--mid:48%"></div>
+              <div class="b" style="--lo:20%;--hi:66%;--mid:42%"></div>
+              <div class="b is-best" style="--lo:16%;--hi:60%;--mid:36%"></div>
+              <div class="b" style="--lo:18%;--hi:62%;--mid:39%"></div>
+              <div class="b" style="--lo:22%;--hi:68%;--mid:44%"></div>
+              <div class="b" style="--lo:24%;--hi:70%;--mid:46%"></div>
+            </div>
+          </div>
+          <div class="step-body">
+            <span class="n">2</span>
+            <h3>Forecast the next hour</h3>
+            <p>A LightGBM model trained on real Uber and Lyft trips from NYC's public TLC records predicts the surge multiplier every 5 minutes for the next 60, with a low (p10), typical (p50) and high (p90) estimate.</p>
+          </div>
+        </li>
 
-    <div style="position:relative; background:repeating-linear-gradient(45deg, #eef0ea 0px, #eef0ea 14px, #e7e9e2 14px, #e7e9e2 28px); overflow:hidden;">
-      <div class="mono" style="position:absolute; top:20px; left:20px; font-size:12px; color:#8a8a82; background:#fafaf7; padding:6px 10px; border-radius:6px;">NYC · 263 TLC zones · LightGBM quantile model</div>
-      <img src="uploads/pasted-1784397706972-0.png" alt="Rodeo cowboy" style="position:absolute; right:6%; bottom:-40px; height:88%; opacity:0.92; pointer-events:none; mix-blend-mode:multiply;">
-      <div style="position:absolute; left:48px; bottom:40px; background:#fafaf7; border:1px solid #e6e6df; border-radius:12px; padding:16px 20px; box-shadow:0 8px 24px rgba(13,13,13,0.08); width:280px;">
-        <div class="mono" style="font-size:11px; letter-spacing:0.08em; color:#6b6b64; margin-bottom:6px;">SURGE FORECAST · NEXT 60 MIN</div>
-        <div id="bars" style="display:flex; align-items:flex-end; gap:4px; height:56px;"></div>
-        <div class="mono" style="display:flex; justify-content:space-between; font-size:10px; color:#9a9a94; margin-top:6px;"><span>now</span><span>+30</span><span>+60</span></div>
-      </div>
+        <li class="step">
+          <div class="step-visual" aria-hidden="true">
+            <div class="mv-rows">
+              <div class="r is-best"><span class="disc">L</span>Lyft<b>$65</b></div>
+              <div class="r"><span class="disc">T</span>Yellow cab<b>$76</b></div>
+              <div class="r"><span class="disc">U</span>Uber<b>$86</b></div>
+            </div>
+          </div>
+          <div class="step-body">
+            <span class="n">3</span>
+            <h3>Price every option</h3>
+            <p>Surge × each zone's off-peak rate per mile × your route distance gives a price range for Uber and Lyft. Yellow cabs use the TLC meter, or the flat JFK fare, and never surge.</p>
+          </div>
+        </li>
+
+        <li class="step step--yellow">
+          <div class="step-visual" aria-hidden="true">
+            <div class="mv-toast">
+              <svg class="i" style="width:22px;height:22px"><use href="#i-star"/></svg>
+              <div class="t"><b>Wait 15 min</b><small>Save about $4 on Lyft</small></div>
+              <span class="btn-pill btn-pill--sm">Open<span class="knob"><svg class="i"><use href="#i-out"/></svg></span></span>
+            </div>
+          </div>
+          <div class="step-body">
+            <span class="n">4</span>
+            <h3>Book now, or wait</h3>
+            <p>Rodeo charges every minute of waiting against the savings. If a later slot still comes out at least $1 (and 3%) cheaper, it tells you how long to wait. If not, book now. One tap opens Uber or Lyft with your pickup and drop-off filled in.</p>
+          </div>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <section style="padding:56px 48px 72px; border-top:1px solid #e6e6df;">
-    <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:28px;">
-      <h2 style="margin:0; font-size:26px; font-weight:700; letter-spacing:-0.02em;">Uber vs. Lyft — <span id="whenLabel">leaving now</span></h2>
-      <div class="mono" id="routeLabel" style="font-size:13px; color:#6b6b64;">…</div>
-    </div>
-
-    <div style="display:grid; grid-template-columns:1fr; gap:10px;">
-      <div class="mono" style="display:grid; grid-template-columns:2fr 1fr 1fr 1.4fr; gap:16px; padding:0 20px; font-size:11px; letter-spacing:0.08em; color:#9a9a94;">
-        <div>RIDE</div><div style="text-align:right;">UBER</div><div style="text-align:right;">LYFT</div><div style="text-align:right;">BEST PICK</div>
+  <!-- ───────────── The model ───────────── -->
+  <section class="model" id="model" aria-labelledby="modelTitle">
+    <div class="section">
+      <div class="section-intro">
+        <div>
+          <span class="tag tag--yellow eyebrow">The model</span>
+          <h2 id="modelTitle">Trained on trips that really happened.</h2>
+        </div>
+        <p>NYC requires Uber and Lyft to report every trip. We learned each zone's normal price per mile from those records, then trained quantile models to predict how far above or below normal a trip will price.</p>
       </div>
-      <div id="rows"></div>
+
+      <div class="stats">
+        <div class="stat is-accent"><b class="num">108</b><span>NYC taxi zones you can price in this demo, across Manhattan, Brooklyn, Queens and the Bronx</span></div>
+        <div class="stat"><b class="num">3</b><span>Quantile models (p10, p50, p90), so every price comes with a range, not a guess</span></div>
+        <div class="stat"><b class="num">0.16</b><span>Mean absolute error of the typical (p50) surge multiplier on held-out trips</span></div>
+        <div class="stat"><b class="num">75%</b><span>Of real held-out fares landed inside the predicted p10–p90 band (80% is the target)</span></div>
+      </div>
+
+      <div class="limits">
+        <div class="box">
+          <h3>What you're looking at</h3>
+          <ul>
+            <li><svg class="i"><use href="#i-check"/></svg><span><strong>Estimates, not quotes.</strong> Neither Uber nor Lyft offers a public price API, so these prices are modeled. The final price is always the one in the app.</span></li>
+            <li><svg class="i"><use href="#i-check"/></svg><span><strong>Trained on January 2024.</strong> The model learns time-of-day and day-of-week patterns. It doesn't see live weather, events or traffic.</span></li>
+            <li><svg class="i"><use href="#i-check"/></svg><span><strong>Fares only.</strong> Tips and tolls aren't included. Rideshare prices have the NYC $9 minimum applied.</span></li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Built on open data</h3>
+          <ul>
+            <li><svg class="i"><use href="#i-check"/></svg><span><strong>NYC TLC trip records</strong> for training labels and per-zone baselines.</span></li>
+            <li><svg class="i"><use href="#i-check"/></svg><span><strong>OpenStreetMap</strong> data via OSRM routing and Photon search.</span></li>
+            <li><svg class="i"><use href="#i-check"/></svg><span><strong>TLC taxi rate card</strong> for metered and flat airport fares.</span></li>
+          </ul>
+        </div>
+      </div>
     </div>
-
-    <div class="mono" id="savingsLine" style="margin-top:20px; font-size:13px; color:#8a8a82;"></div>
   </section>
+</main>
 
-  <footer style="background:#0d0d0d; color:#8a8a82; padding:20px 48px; display:flex; justify-content:space-between; font-size:13px;">
-    <div>© 2026 Rodeo — not affiliated with Uber or Lyft. Estimates modeled from public NYC TLC trip records.</div>
-    <div style="display:flex; gap:24px;"><a href="#" style="color:#8a8a82;">Privacy</a><a href="#" style="color:#8a8a82;">Terms</a></div>
-  </footer>
-</div>
+<footer class="footer">
+  <a class="brand" href="#compare" aria-label="Back to top"><img src="/public/rodeo-hat.png" alt="" width="40" height="28"><span>rodeo</span></a>
+  <p>Not affiliated with Uber, Lyft or the NYC Taxi &amp; Limousine Commission. Prices are model estimates.</p>
+  <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>
+</footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-let when = 'now';
-let data = null;
+(() => {
+'use strict';
 
-const WHEN_LABELS = { now:'leaving now', m10:'in 10 minutes', m30:'in 30 minutes', m60:'in 60 minutes' };
-const WHEN_MIN = { now:0, m10:10, m30:30, m60:60 };
+/* ───────────── Constants ───────────── */
+const NYC = { s: 40.49, w: -74.27, n: 40.92, e: -73.68 };
+const POPULAR = [
+  { label: 'JFK Airport', sub: 'Queens', lat: 40.6413, lng: -73.7781, icon: 'plane' },
+  { label: 'LaGuardia Airport', sub: 'Queens', lat: 40.7769, lng: -73.8740, icon: 'plane' },
+  { label: 'Times Square', sub: 'Midtown, Manhattan', lat: 40.7580, lng: -73.9855 },
+  { label: 'Union Square', sub: 'Manhattan', lat: 40.7359, lng: -73.9911 },
+  { label: 'Columbia University', sub: 'Morningside Heights, Manhattan', lat: 40.8075, lng: -73.9626 },
+  { label: 'Barclays Center', sub: 'Prospect Heights, Brooklyn', lat: 40.6826, lng: -73.9754 },
+  { label: 'Williamsburg', sub: 'Brooklyn', lat: 40.7142, lng: -73.9614 },
+  { label: 'Yankee Stadium', sub: 'The Bronx', lat: 40.8296, lng: -73.9262 },
+  { label: 'Wall Street', sub: 'Financial District, Manhattan', lat: 40.7069, lng: -74.0095 },
+];
+const PROVIDERS = {
+  uber: { name: 'Uber', tier: 'UberX', disc: 'U' },
+  lyft: { name: 'Lyft', tier: 'Lyft Standard', disc: 'L' },
+  taxi: { name: 'Yellow cab', tier: 'Metered', disc: 'T' },
+};
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-async function loadZones() {
-  const zones = await (await fetch('/api/zones')).json();
-  for (const [sel, def] of [['pickup', 79], ['dropoff', 132]]) {
-    const el = document.getElementById(sel);
-    el.innerHTML = zones.map(z => `<option value="${z.id}" ${z.id===def?'selected':''}>${z.name}</option>`).join('');
-    el.onchange = refresh;
+/* ───────────── State ───────────── */
+const state = {
+  pickup: null, dropoff: null, active: 'pickup',
+  when: 'now', quote: null, depart: null, slot: 0,
+  route: null, picking: null, loading: false, error: null,
+};
+let runId = 0, routeCache = new Map(), runTimer;
+function scheduleRun() { clearTimeout(runTimer); runTimer = setTimeout(() => run(), 250); }
+
+/* ───────────── Helpers ───────────── */
+const $ = (sel, el = document) => el.querySelector(sel);
+const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = (name, extra = '') => `<svg class="i" ${extra} aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const money = v => '$' + (v >= 100 ? Math.round(v) : v.toFixed(0));
+const money2 = v => '$' + v.toFixed(2);
+const inNYC = (lat, lng) => lat >= NYC.s && lat <= NYC.n && lng >= NYC.w && lng <= NYC.e;
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const pad = n => String(n).padStart(2, '0');
+
+function nycNow() {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date()).map(p => [p.type, p.value]));
+  const h = Number(parts.hour) % 24, m = Number(parts.minute);
+  return { hour: h + m / 60, dow: DAYS.indexOf(parts.weekday), iso: `${parts.year}-${parts.month}-${parts.day}T${pad(h)}:${pad(m)}`, date: `${parts.year}-${parts.month}-${parts.day}` };
+}
+function clock(hf) {
+  let h = Math.floor(hf), m = Math.round((hf - h) * 60);
+  if (m === 60) { h += 1; m = 0; }
+  h = ((h % 24) + 24) % 24;
+  return `${((h + 11) % 12) + 1}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`;
+}
+function departure() {
+  const now = nycNow();
+  if (state.when === 'now') return { hour: now.hour, dow: now.dow, isNow: true, dayLabel: '' };
+  const v = $('#departAt').value;
+  if (!v) throw new Error('Pick a departure date and time.');
+  if (v < now.iso) throw new Error('That time has already passed in New York. Pick a later time.');
+  const [d, t] = v.split('T');
+  const [y, mo, da] = d.split('-').map(Number);
+  const [hh, mm] = t.split(':').map(Number);
+  const dow = (new Date(Date.UTC(y, mo - 1, da)).getUTCDay() + 6) % 7;
+  const daysAhead = Math.round((Date.UTC(y, mo - 1, da) - Date.parse(now.date + 'T00:00:00Z')) / 864e5);
+  if (daysAhead > 7) throw new Error('Rodeo forecasts up to a week ahead. Pick a time within 7 days.');
+  const dayLabel = daysAhead === 0 ? 'Today' : daysAhead === 1 ? 'Tomorrow' : DAYS[dow];
+  return { hour: hh + mm / 60, dow, isNow: false, dayLabel };
+}
+function slotTime(offset) {
+  const dep = state.depart;
+  if (!dep) return '';
+  if (offset === 0 && dep.isNow) return 'now';
+  return clock(dep.hour + offset / 60);
+}
+
+/* ───────────── Map ───────────── */
+const map = L.map('map', { zoomControl: false, attributionControl: true, minZoom: 10, maxBounds: [[40.3, -74.6], [41.1, -73.4]] })
+  .setView([40.735, -73.94], 12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+}).addTo(map);
+$('#zoomIn').onclick = () => map.zoomIn();
+$('#zoomOut').onclick = () => map.zoomOut();
+
+const markers = {};
+const routeLayers = [];
+function markerFor(which) {
+  if (markers[which]) return markers[which];
+  const m = L.marker([0, 0], {
+    draggable: true, keyboard: true, title: which === 'pickup' ? 'Pickup (drag to move)' : 'Drop-off (drag to move)',
+    icon: L.divIcon({ className: '', html: `<div class="mk mk--${which === 'pickup' ? 'pick' : 'drop'}"></div>`, iconSize: [22, 22], iconAnchor: [11, 11] }),
+  });
+  m.on('dragend', async () => {
+    const { lat, lng } = m.getLatLng();
+    await setPointFromMap(which, lat, lng);
+  });
+  markers[which] = m;
+  return m;
+}
+function placeMarkers() {
+  for (const which of ['pickup', 'dropoff']) {
+    const p = state[which];
+    const m = markerFor(which);
+    if (p) { m.setLatLng([p.lat, p.lng]); if (!map.hasLayer(m)) m.addTo(map); }
+    else if (map.hasLayer(m)) m.remove();
   }
 }
-
-async function refresh() {
-  const pu = document.getElementById('pickup').value;
-  const dr = document.getElementById('dropoff').value;
-  const now = new Date();
-  const hour = now.getHours() + now.getMinutes()/60;
-  const dow = (now.getDay() + 6) % 7;  // JS Sunday=0 -> pandas Monday=0
-  data = await (await fetch(`/api/predict?pickup=${pu}&dropoff=${dr}&hour=${hour}&dow=${dow}`)).json();
-  render();
+function isDesktop() { return window.matchMedia('(min-width: 901px)').matches; }
+function fitTrip() {
+  map.invalidateSize();
+  const pts = [state.pickup, state.dropoff].filter(Boolean).map(p => [p.lat, p.lng]);
+  if (state.route?.coords) pts.push(...state.route.coords);
+  if (!pts.length) return;
+  const panel = $('.panel').getBoundingClientRect(), shell = $('#mapShell').getBoundingClientRect();
+  const left = isDesktop() ? Math.max(48, panel.right - shell.left + 48) : 40;
+  const opts = { paddingTopLeft: [left, 96], paddingBottomRight: [96, 56], maxZoom: 15 };
+  if (pts.length === 1) map.setView(pts[0], 14);
+  else map.fitBounds(L.latLngBounds(pts), opts);
+}
+function drawRoute() {
+  routeLayers.splice(0).forEach(l => l.remove());
+  if (!state.pickup || !state.dropoff) return;
+  const r = state.route;
+  const coords = r?.coords ?? [[state.pickup.lat, state.pickup.lng], [state.dropoff.lat, state.dropoff.lng]];
+  routeLayers.push(L.polyline(coords, { color: '#fff', weight: 10, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map));
+  routeLayers.push(L.polyline(coords, { color: '#111110', weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round', dashArray: r?.coords ? null : '2 10', interactive: false }).addTo(map));
+  Object.values(markers).forEach(m => map.hasLayer(m) && m.setZIndexOffset(1000));
+}
+async function getRoute(p, d) {
+  const key = [p.lat, p.lng, d.lat, d.lng].map(v => v.toFixed(5)).join(',');
+  if (routeCache.has(key)) return routeCache.get(key);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 7000);
+  try {
+    const url = `https://router.project-osrm.org/route/v1/driving/${p.lng},${p.lat};${d.lng},${d.lat}?overview=full&geometries=geojson`;
+    const res = await fetch(url, { signal: ctrl.signal });
+    const json = await res.json();
+    if (json.code !== 'Ok' || !json.routes?.length) throw new Error('no route');
+    const r = json.routes[0];
+    const out = { coords: r.geometry.coordinates.map(([lng, lat]) => [lat, lng]), miles: r.distance / 1609.344, minutes: r.duration / 60 };
+    routeCache.set(key, out);
+    return out;
+  } catch {
+    return null; // fall back to the TLC median distance for the zone pair
+  } finally { clearTimeout(timer); }
 }
 
-function render() {
-  if (!data) return;
-  const u = data.providers.Uber[when], l = data.providers.Lyft[when];
+/* map picking */
+function startPicking(which) {
+  state.picking = which;
+  $('#mapShell').classList.add('is-picking');
+  $('#mapHintText').textContent = `Click the map to set your ${which === 'pickup' ? 'pickup' : 'drop-off'}`;
+  $('#mapHint').classList.add('is-visible');
+  closeSuggest();
+  if (!isDesktop()) $('#mapShell').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function stopPicking() {
+  state.picking = null;
+  $('#mapShell').classList.remove('is-picking');
+  $('#mapHint').classList.remove('is-visible');
+}
+$('#cancelPick').onclick = stopPicking;
+map.on('click', e => { if (state.picking) { const w = state.picking; stopPicking(); setPointFromMap(w, e.latlng.lat, e.latlng.lng); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.picking) stopPicking(); });
 
-  const puName = document.querySelector('#pickup option:checked').textContent;
-  const drName = document.querySelector('#dropoff option:checked').textContent;
-  document.getElementById('routeLabel').textContent = `${puName} → ${drName} · ${data.miles} mi`;
-  document.getElementById('whenLabel').textContent = WHEN_LABELS[when];
+/* ───────────── Geocoding (Photon / OpenStreetMap) ───────────── */
+function photonLabel(f) {
+  const p = f.properties;
+  const street = [p.housenumber, p.street].filter(Boolean).join(' ');
+  const main = p.name || street || p.district || p.city || 'Pinned location';
+  const area = [p.name && street ? street : null, p.district || p.locality, p.city && p.city !== p.district ? p.city : null].filter(Boolean);
+  return { label: main, sub: [...new Set(area)].join(', ') || 'New York' };
+}
+async function geocode(q, signal) {
+  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en&lat=40.73&lon=-73.95&bbox=${NYC.w},${NYC.s},${NYC.e},${NYC.n}`;
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error('search failed');
+  const json = await res.json();
+  const seen = new Set();
+  return json.features.map(f => {
+    const [lng, lat] = f.geometry.coordinates;
+    return { ...photonLabel(f), lat, lng };
+  }).filter(r => {
+    const k = r.lat.toFixed(4) + ',' + r.lng.toFixed(4); // one result per spot
+    if (!inNYC(r.lat, r.lng) || seen.has(k)) return false;
+    seen.add(k); return true;
+  }).slice(0, 6);
+}
+async function reverseGeocode(lat, lng) {
+  try {
+    const res = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&limit=1&lang=en`);
+    const json = await res.json();
+    if (json.features?.length) return photonLabel(json.features[0]);
+  } catch {}
+  return { label: 'Pinned location', sub: `${lat.toFixed(4)}, ${lng.toFixed(4)}` };
+}
 
-  // comparison rows: standard fare + a band row from the quantile spread
-  const rows = [
-    { name:'Standard', desc:'UberX · Lyft Standard', u:u.fare_p50, l:l.fare_p50 },
-    { name:'Low end (p10)', desc:'If you catch a good moment', u:u.fare_low, l:l.fare_low },
-    { name:'High end (p90)', desc:'If it surges on you', u:u.fare_high, l:l.fare_high },
-  ];
-  document.getElementById('rows').innerHTML = rows.map(r => {
-    const uberWins = r.u < r.l;
-    const diff = Math.abs(r.u - r.l).toFixed(2);
-    return `<div style="display:grid; grid-template-columns:2fr 1fr 1fr 1.4fr; gap:16px; align-items:center; background:#ffffff; border:1px solid #e6e6df; border-radius:12px; padding:18px 20px; margin-bottom:10px;">
-      <div><div style="font-size:17px; font-weight:600;">${r.name}</div><div style="font-size:13px; color:#8a8a82;">${r.desc}</div></div>
-      <div style="text-align:right; font-size:19px; font-weight:600;">$${r.u.toFixed(2)}</div>
-      <div style="text-align:right; font-size:19px; font-weight:600;">$${r.l.toFixed(2)}</div>
-      <div style="display:flex; justify-content:flex-end;"><div class="badge">${uberWins?'Uber':'Lyft'} · save $${diff}</div></div>
-    </div>`;
-  }).join('');
+/* ───────────── Trip fields ───────────── */
+const inputs = { pickup: $('#pickupInput'), dropoff: $('#dropoffInput') };
+const lists = { pickup: $('#pickupList'), dropoff: $('#dropoffList') };
+let suggestItems = [], suggestIndex = -1, suggestFor = null, searchCtrl = null;
 
-  // hint: compare now vs best future window (median across providers)
-  const med = k => (data.providers.Uber[k].fare_p50 + data.providers.Lyft[k].fare_p50) / 2;
-  const options = Object.keys(WHEN_MIN);
-  const best = options.reduce((a,b) => med(a) <= med(b) ? a : b);
-  const hintEl = document.getElementById('hint');
-  hintEl.style.display = 'flex';
-  const save = (med('now') - med(best)).toFixed(2);
-  if (best === 'now' || save < 0.5) {
-    hintEl.style.background = 'var(--alert)';
-    document.getElementById('hintTag').textContent = 'BOOK NOW';
-    document.getElementById('hintText').textContent = 'No cheaper window in the next hour — book it.';
-  } else {
-    hintEl.style.background = 'var(--accent)';
-    document.getElementById('hintTag').textContent = 'WAIT';
-    document.getElementById('hintText').textContent = `Wait ${WHEN_MIN[best]} min → save ~$${save} on the median fare.`;
+function setActive(which) {
+  state.active = which;
+  $$('.field').forEach(f => f.classList.toggle('is-active', f.dataset.field === which));
+}
+function syncFields() {
+  for (const w of ['pickup', 'dropoff']) {
+    const p = state[w];
+    if (document.activeElement !== inputs[w]) inputs[w].value = p ? p.label : '';
+    inputs[w].closest('.field').classList.toggle('has-value', Boolean(inputs[w].value));
   }
+}
+function note(msg) { $('#fieldNote').textContent = msg || ''; }
 
-  // forecast bars
-  const curve = data.curve;
-  const lo = Math.min(...curve), hi = Math.max(...curve), span = Math.max(hi - lo, 0.05);
-  const minI = curve.indexOf(lo);
-  document.getElementById('bars').innerHTML = curve.map((m,i) =>
-    `<div title="+${i*5} min · ${m}x" style="flex:1; border-radius:3px 3px 0 0; height:${Math.round(15 + (m-lo)/span*85)}%; background:${i===minI?'var(--accent)':'#d8d8d0'};"></div>`
-  ).join('');
-
-  const spread = Math.abs(u.fare_p50 - l.fare_p50).toFixed(2);
-  document.getElementById('savingsLine').textContent =
-    `Modeled from real NYC TLC trips (Jan 2024) · median surge ${u.surge_p50}x Uber / ${l.surge_p50}x Lyft ${WHEN_LABELS[when]} · picking the right app saves $${spread} on this route.`;
+function setPoint(which, point, { fromUser = true } = {}) {
+  if (point && !inNYC(point.lat, point.lng)) {
+    note('That spot is outside New York City. Rodeo prices trips within the five boroughs.');
+    syncFields();
+    return;
+  }
+  note('');
+  state[which] = point;
+  syncFields();
+  placeMarkers();
+  if (fromUser && point && which === 'pickup' && !state.dropoff) { setActive('dropoff'); }
+  scheduleRun();
+}
+async function setPointFromMap(which, lat, lng) {
+  if (!inNYC(lat, lng)) { note('That spot is outside New York City. Rodeo prices trips within the five boroughs.'); placeMarkers(); return; }
+  state[which] = { label: 'Finding address…', sub: '', lat, lng };
+  syncFields(); placeMarkers();
+  const name = await reverseGeocode(lat, lng);
+  if (state[which]?.lat === lat && state[which]?.lng === lng) setPoint(which, { ...name, lat, lng });
 }
 
-document.getElementById('whenRow').addEventListener('click', e => {
-  const btn = e.target.closest('.when-btn');
-  if (!btn) return;
-  when = btn.dataset.when;
-  document.querySelectorAll('.when-btn').forEach(b => b.classList.toggle('active', b === btn));
-  render();
+function renderSuggest(which, items, status) {
+  suggestFor = which; suggestItems = items; suggestIndex = -1;
+  const ul = lists[which];
+  const html = items.map((it, i) => {
+    if (it.divider) return `<li class="divider" role="presentation"></li>`;
+    const ico = it.action === 'locate' ? `<span class="ico ico--dark">${icon('locate')}</span>`
+      : it.action === 'map' ? `<span class="ico">${icon('pin')}</span>`
+      : `<span class="ico">${icon(it.icon || 'pin')}</span>`;
+    return `<li role="option" id="${which}-opt-${i}" data-i="${i}" aria-selected="false">${ico}<span class="meta"><b>${esc(it.label)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span></li>`;
+  }).join('') + (status ? `<li class="status" role="presentation">${esc(status)}</li>` : '');
+  ul.innerHTML = html;
+  ul.hidden = !html;
+  inputs[which].setAttribute('aria-expanded', String(!ul.hidden));
+}
+function closeSuggest() {
+  for (const w of ['pickup', 'dropoff']) { lists[w].hidden = true; inputs[w].setAttribute('aria-expanded', 'false'); inputs[w].removeAttribute('aria-activedescendant'); }
+  suggestItems = []; suggestFor = null; suggestIndex = -1;
+}
+function baseActions(which) {
+  const acts = [];
+  if (which === 'pickup' && 'geolocation' in navigator) acts.push({ action: 'locate', label: 'Use my current location', sub: 'For the most accurate pickup' });
+  acts.push({ action: 'map', label: 'Choose on map', sub: 'Drop a pin anywhere in NYC' });
+  return acts;
+}
+const searchRemote = debounce(async (which, q) => {
+  if (searchCtrl) searchCtrl.abort();
+  searchCtrl = new AbortController();
+  const local = POPULAR.filter(p => p.label.toLowerCase().includes(q.toLowerCase()));
+  try {
+    const remote = await geocode(q, searchCtrl.signal);
+    if (inputs[which].value.trim() !== q) return;
+    const merged = [...local, ...remote.filter(r => !local.some(l => l.label === r.label))].slice(0, 7);
+    renderSuggest(which, [...merged, { divider: true }, ...baseActions(which).filter(a => a.action === 'map')], merged.length ? '' : 'No NYC matches. Try a street address or landmark.');
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    renderSuggest(which, [...local, { divider: true }, ...baseActions(which).filter(a => a.action === 'map')], 'Address search is unavailable. Choose on the map instead.');
+  }
+}, 220);
+
+function onInput(which) {
+  const q = inputs[which].value.trim();
+  inputs[which].closest('.field').classList.toggle('has-value', Boolean(q));
+  if (q.length < 2) { renderSuggest(which, baseActions(which)); return; }
+  const local = POPULAR.filter(p => p.label.toLowerCase().includes(q.toLowerCase()));
+  renderSuggest(which, local, 'Searching…');
+  searchRemote(which, q);
+}
+function choose(which, item) {
+  closeSuggest();
+  if (item.action === 'map') { startPicking(which); return; }
+  if (item.action === 'locate') { locate(); return; }
+  inputs[which].blur();
+  setPoint(which, { label: item.label, sub: item.sub, lat: item.lat, lng: item.lng });
+}
+function highlight(i) {
+  const opts = $$('li[role="option"]', lists[suggestFor]);
+  if (!opts.length) return;
+  suggestIndex = (i + opts.length) % opts.length;
+  opts.forEach((o, k) => o.setAttribute('aria-selected', String(k === suggestIndex)));
+  const el = opts[suggestIndex];
+  el.scrollIntoView({ block: 'nearest' });
+  inputs[suggestFor].setAttribute('aria-activedescendant', el.id);
+}
+
+for (const which of ['pickup', 'dropoff']) {
+  const input = inputs[which];
+  input.addEventListener('focus', () => { setActive(which); input.select(); onInput(which); });
+  input.addEventListener('input', () => onInput(which));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (lists[which].hidden) onInput(which); else highlight(suggestIndex + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(suggestIndex - 1); }
+    else if (e.key === 'Enter') {
+      const opts = $$('li[role="option"]', lists[which]);
+      if (!lists[which].hidden && opts.length) {
+        e.preventDefault();
+        const el = opts[Math.max(0, suggestIndex)];
+        choose(which, suggestItems[Number(el.dataset.i)]);
+      }
+    } else if (e.key === 'Escape') { closeSuggest(); syncFields(); }
+  });
+  input.addEventListener('blur', () => setTimeout(() => { if (!lists[which].contains(document.activeElement)) { if (suggestFor === which) closeSuggest(); syncFields(); } }, 160));
+  lists[which].addEventListener('mousedown', e => e.preventDefault());
+  lists[which].addEventListener('click', e => {
+    const li = e.target.closest('li[role="option"]');
+    if (li) choose(which, suggestItems[Number(li.dataset.i)]);
+  });
+}
+$$('[data-clear]').forEach(btn => btn.addEventListener('click', () => {
+  const w = btn.dataset.clear;
+  state[w] = null; inputs[w].value = '';
+  state.quote = null; state.route = null;
+  syncFields(); placeMarkers(); drawRoute(); renderResults(); updateRouteChip();
+  setActive(w); inputs[w].focus();
+}));
+$('#swapBtn').addEventListener('click', () => {
+  [state.pickup, state.dropoff] = [state.dropoff, state.pickup];
+  syncFields(); placeMarkers(); scheduleRun();
 });
 
-loadZones().then(refresh);
+/* popular chips: fill the active field */
+$('#popular').innerHTML = POPULAR.map((p, i) => `<button type="button" class="chip" data-pop="${i}">${p.icon ? icon(p.icon) : ''}${esc(p.label)}</button>`).join('');
+$('#popular').addEventListener('click', e => {
+  const b = e.target.closest('[data-pop]');
+  if (!b) return;
+  // Chips fill the highlighted field (black border); filling pickup moves focus to drop-off.
+  setPoint(state.active, { ...POPULAR[Number(b.dataset.pop)] });
+});
+
+/* geolocation */
+let meMarker = null;
+function locate() {
+  note('');
+  inputs.pickup.value = 'Finding your location…';
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+    if (!inNYC(lat, lng)) {
+      syncFields();
+      note("You're outside New York City right now. Search for a NYC pickup instead.");
+      return;
+    }
+    if (meMarker) meMarker.remove();
+    meMarker = L.marker([lat, lng], { interactive: false, icon: L.divIcon({ className: '', html: '<div class="mk mk--me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(map);
+    const name = await reverseGeocode(lat, lng);
+    setPoint('pickup', { ...name, sub: `Your location · ±${Math.round(accuracy)} m`, lat, lng });
+  }, err => {
+    syncFields();
+    note(err.code === 1 ? 'Location access is blocked. Type an address or choose on the map.' : "Couldn't get your location. Type an address or choose on the map.");
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+}
+
+/* ───────────── When ───────────── */
+function setWhen(w) {
+  state.when = w;
+  $$('[data-when]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.when === w)));
+  $('#whenTime').hidden = w !== 'later';
+  if (w === 'later') {
+    const now = nycNow();
+    const input = $('#departAt');
+    input.min = now.iso;
+    if (!input.value || input.value < now.iso) {
+      // default: next quarter hour, 30+ minutes out
+      let mins = Math.ceil((now.hour * 60 + 30) / 15) * 15;
+      const d = new Date(now.date + 'T00:00:00Z'); d.setUTCMinutes(mins);
+      input.value = d.toISOString().slice(0, 16);
+    }
+    input.focus();
+  }
+  scheduleRun();
+}
+$$('[data-when]').forEach(b => b.addEventListener('click', () => setWhen(b.dataset.when)));
+$('#departAt').addEventListener('change', scheduleRun);
+
+/* ───────────── Run a quote ───────────── */
+$('#tripForm').addEventListener('submit', e => { e.preventDefault(); run({ explicit: true }); });
+
+async function run({ explicit = false } = {}) {
+  if (!state.pickup || !state.dropoff) {
+    state.quote = null; state.route = null;
+    drawRoute(); fitTrip(); renderResults(); updateRouteChip();
+    if (explicit) {
+      const missing = !state.pickup ? 'pickup' : 'dropoff';
+      note(`Add a ${missing === 'pickup' ? 'pickup' : 'drop-off'} to compare prices.`);
+      setActive(missing); inputs[missing].focus();
+    }
+    return;
+  }
+  if (state.pickup.label === 'Finding address…' || state.dropoff.label === 'Finding address…') return;
+  const id = ++runId;
+  state.loading = true; state.error = null;
+  setSubmit();
+  renderResults();
+  try {
+    let dep;
+    try { dep = departure(); } catch (e) { throw Object.assign(e, { kind: 'time' }); }
+    const route = await getRoute(state.pickup, state.dropoff);
+    if (id !== runId) return;
+    state.route = route;
+    drawRoute(); fitTrip();
+    const params = new URLSearchParams({
+      plat: state.pickup.lat, plng: state.pickup.lng, dlat: state.dropoff.lat, dlng: state.dropoff.lng,
+      hour: dep.hour.toFixed(4), dow: dep.dow,
+    });
+    if (route) { params.set('miles', route.miles.toFixed(3)); params.set('minutes', route.minutes.toFixed(1)); }
+    const res = await fetch(`/api/quote?${params}`);
+    const json = await res.json().catch(() => ({}));
+    if (id !== runId) return;
+    if (!res.ok) throw new Error(json.detail || 'Pricing is unavailable right now. Try again in a moment.');
+    state.quote = json; state.depart = dep; state.slot = 0;
+  } catch (e) {
+    if (id !== runId) return;
+    state.quote = null;
+    state.error = e.message === 'Failed to fetch' ? "Can't reach the pricing service. Check your connection and try again." : e.message;
+  } finally {
+    if (id === runId) { state.loading = false; setSubmit(); renderResults(); updateRouteChip(); }
+  }
+}
+function setSubmit() {
+  const btn = $('#submitBtn');
+  btn.disabled = state.loading;
+  $('#submitLabel').textContent = state.loading ? 'Pricing your ride…' : state.quote ? 'Refresh prices' : 'Compare prices';
+}
+function updateRouteChip() {
+  const chip = $('#routeChip');
+  const q = state.quote;
+  if (!q || !state.pickup || !state.dropoff) { chip.classList.remove('is-visible'); return; }
+  const t = q.trip;
+  chip.innerHTML = `${icon('car')}<span>${t.miles.toFixed(1)} mi</span><span class="sep"></span><span>~${Math.round(t.minutes)} min in typical traffic</span>`;
+  chip.classList.add('is-visible');
+}
+
+/* ───────────── Results ───────────── */
+function deepLink(provider) {
+  const p = state.pickup, d = state.dropoff;
+  if (provider === 'uber') {
+    const qs = new URLSearchParams({
+      action: 'setPickup', 'pickup[latitude]': p.lat, 'pickup[longitude]': p.lng, 'pickup[nickname]': p.label,
+      'dropoff[latitude]': d.lat, 'dropoff[longitude]': d.lng, 'dropoff[nickname]': d.label,
+    });
+    return `https://m.uber.com/ul/?${qs}`;
+  }
+  if (provider === 'lyft') {
+    const qs = new URLSearchParams({
+      id: 'lyft', 'pickup[latitude]': p.lat, 'pickup[longitude]': p.lng,
+      'destination[latitude]': d.lat, 'destination[longitude]': d.lng,
+    });
+    return `https://lyft.com/ride?${qs}`;
+  }
+  return null;
+}
+function cheapestApp(slot) { return slot.uber.mid <= slot.lyft.mid ? 'uber' : 'lyft'; }
+
+function renderResults() {
+  const box = $('#results');
+  if (state.loading) {
+    box.innerHTML = `<div class="skel" style="height:168px;border-radius:24px"></div>
+      <div class="skel" style="height:24px;width:55%"></div>
+      <div class="skel" style="height:68px"></div><div class="skel" style="height:68px"></div><div class="skel" style="height:68px"></div>`;
+    return;
+  }
+  if (state.error) {
+    box.innerHTML = `<div class="error" role="alert"><strong>We couldn't price this trip</strong><span>${esc(state.error)}</span>
+      <div><button class="btn-pill btn-pill--sm" type="button" id="retryBtn">Try again<span class="knob">${icon('arrow')}</span></button></div></div>`;
+    $('#retryBtn').onclick = () => run({ explicit: true });
+    return;
+  }
+  const q = state.quote;
+  if (!q) {
+    box.innerHTML = state.pickup || state.dropoff
+      ? `<div class="empty">Add a ${state.pickup ? 'drop-off' : 'pickup'} to compare Uber, Lyft and a yellow cab.</div>` : '';
+    return;
+  }
+  const rec = q.recommendation;
+  const slot = q.slots[state.slot];
+  const bestIdx = q.slots.findIndex(s => s.offset === rec.wait_minutes);
+  const P = PROVIDERS;
+  const dep = state.depart;
+  const startLabel = dep.isNow ? 'now' : `${dep.dayLabel === 'Today' ? '' : dep.dayLabel + ' '}at ${clock(dep.hour)}`;
+
+  // verdict
+  let verdict;
+  if (rec.action === 'wait') {
+    verdict = `<section class="verdict verdict--wait" aria-label="Recommendation">
+      <span class="tag tag--dark">${icon('star', 'style="width:14px;height:14px"')}Rodeo says</span>
+      <h2>Wait ${rec.wait_minutes} min</h2>
+      <p>${P[rec.provider].name} should drop to about <strong class="num">${money(rec.fare)}</strong> at ${clock(dep.hour + rec.wait_minutes / 60)}, around <strong class="num">${money2(rec.savings)}</strong> less than booking ${dep.isNow ? 'now' : 'at ' + clock(dep.hour)}.</p>
+      ${rec.taxi_cheaper_by ? `<p class="extra">${icon('taxi')}<span>Or skip the wait: a yellow cab is about ${money(rec.taxi_cheaper_by)} cheaper than ${P[rec.provider].name} ${dep.isNow ? 'right now' : 'at that time'}, and never surges.</span></p>` : ''}
+      <div class="actions">
+        <button class="btn-pill btn-pill--sm" type="button" data-slot="${bestIdx}">See prices at ${clock(dep.hour + rec.wait_minutes / 60)}<span class="knob">${icon('arrow')}</span></button>
+      </div>
+    </section>`;
+  } else {
+    verdict = `<section class="verdict verdict--book" aria-label="Recommendation">
+      <span class="tag tag--yellow">${icon('check', 'style="width:14px;height:14px"')}Rodeo says</span>
+      <h2>Book ${dep.isNow ? 'now' : 'at ' + clock(dep.hour)}</h2>
+      <p><strong>${P[rec.provider].name}</strong> at about <strong class="num">${money(rec.fare)}</strong> is your best move. Waiting won't save enough to be worth the time.</p>
+      ${rec.taxi_cheaper_by ? `<p class="extra">${icon('taxi')}<span>A yellow cab is about <strong class="num">${money(rec.taxi_cheaper_by)}</strong> cheaper still, and its meter never surges.</span></p>` : ''}
+    </section>`;
+  }
+
+  // options for selected slot, cheapest first
+  const opts = ['uber', 'lyft', 'taxi'].map(k => ({ k, ...slot[k] })).sort((a, b) => a.mid - b.mid);
+  const optHtml = opts.map((o, i) => {
+    const link = deepLink(o.k);
+    const range = o.k === 'taxi'
+      ? (o.flat ? 'JFK flat fare + surcharges' : `Meter ${money(o.low)}–${money(o.high)} · never surges`)
+      : `${P[o.k].tier} · likely ${money(o.low)}–${money(o.high)}`;
+    return `<li class="option ${i === 0 ? 'is-best' : ''}">
+      <span class="disc" aria-hidden="true">${P[o.k].disc}</span>
+      <div class="who"><b>${P[o.k].name}${i === 0 ? '<span class="tag tag--dark">Cheapest</span>' : ''}</b><small>${range}</small></div>
+      <div class="price"><b class="num">${money(o.mid)}</b><small>typical</small></div>
+      ${link ? `<a class="btn-circle" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Open ${P[o.k].name} with this trip">${icon('out')}</a>` : '<span class="spacer" aria-hidden="true"></span>'}
+    </li>`;
+  }).join('');
+
+  // slot chips
+  const chips = q.slots.map((s, i) => `<button type="button" class="chip num" data-slot="${i}" aria-pressed="${i === state.slot}">${i === bestIdx && rec.action === 'wait' ? '<span class="dotmark" aria-hidden="true"></span>' : ''}${i === 0 ? (dep.isNow ? 'Now' : clock(dep.hour)) : '+' + s.offset + ' min'}</button>`).join('');
+
+  const t = q.trip;
+  const distanceNote = t.miles_source === 'route' ? 'driving route' : t.miles_source === 'tlc_median' ? 'typical TLC trip for these zones' : 'straight-line estimate';
+  box.innerHTML = `${verdict}
+    <div class="section-head"><h3>Leaving ${state.slot === 0 ? startLabel : 'at ' + slotTime(slot.offset)}</h3><span>${state.slot === 0 ? '' : '+' + slot.offset + ' min'}</span></div>
+    <div class="slot-picker" role="group" aria-label="Departure time">${chips}</div>
+    <ul class="options" aria-label="Prices by provider">${optHtml}</ul>
+    <div class="chart-card">
+      <h3>The next hour</h3>
+      <p>Cheapest app fare if you leave at each time. Select a point to see its prices.</p>
+      ${chartSVG(q, state.slot, bestIdx)}
+      <div class="legend"><span><i style="width:16px;height:3px;background:var(--ink);border-radius:2px"></i>Cheapest app</span><span><i style="width:16px;border-top:2px dashed var(--ink-3)"></i>Yellow cab</span><span><i style="width:10px;height:10px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 2px var(--ink)"></i>Best time</span></div>
+    </div>
+    <div class="trip-meta">
+      <span>Priced as TLC zones <strong>${esc(t.pickup_zone.name)}</strong> → <strong>${esc(t.dropoff_zone.name)}</strong></span>
+      <span class="num">${t.miles.toFixed(1)} mi (${distanceNote}) · ~${Math.round(t.minutes)} min in typical traffic</span>
+      <span>Model estimates, not live quotes. Tips and tolls not included.</span>
+    </div>`;
+
+  $$('[data-slot]', box).forEach(el => {
+    const go = () => { state.slot = Number(el.dataset.slot); renderResults(); $('.section-head', box)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    el.addEventListener('click', go);
+    if (el.tagName === 'g') el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+}
+
+function chartSVG(q, sel, bestIdx) {
+  const W = 360, H = 176, L = 40, R = 14, T = 30, B = 26;
+  const app = q.slots.map(s => s[cheapestApp(s)].mid);
+  const taxi = q.slots.map(s => s.taxi.mid);
+  const all = [...app, ...taxi];
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const padv = Math.max((hi - lo) * 0.18, 2);
+  lo -= padv; hi += padv;
+  const x = i => L + i * (W - L - R) / (q.slots.length - 1);
+  const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const line = arr => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const ticks = [hi - padv, (hi + lo) / 2, lo + padv];
+  const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#E3E1DC"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${money(v)}</text>`).join('');
+  const xl = [0, 3, 6, 9, 12].map(i => `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${i === 0 ? (state.depart.isNow ? 'Now' : clock(state.depart.hour)) : '+' + q.slots[i].offset}</text>`).join('');
+  const area = `${line(app)}L${x(app.length - 1)},${H - B}L${x(0)},${H - B}Z`;
+  const dots = app.map((v, i) => {
+    const isSel = i === sel, isBest = i === bestIdx && q.recommendation.action === 'wait';
+    const r = isSel || isBest ? 6.5 : 3.5;
+    const fill = isBest ? 'var(--yellow)' : isSel ? 'var(--ink)' : '#fff';
+    const label = `${i === 0 ? 'Leave ' + (state.depart.isNow ? 'now' : 'at ' + clock(state.depart.hour)) : 'Leave in ' + q.slots[i].offset + ' minutes, at ' + slotTime(q.slots[i].offset)}: ${PROVIDERS[cheapestApp(q.slots[i])].name} about ${money(v)}`;
+    return `<g class="dot" data-slot="${i}" role="button" tabindex="0" aria-label="${esc(label)}" aria-pressed="${isSel}">
+      <circle class="hit" cx="${x(i)}" cy="${y(v)}" r="12" fill="transparent"/>
+      <circle cx="${x(i)}" cy="${y(v)}" r="${r}" fill="${fill}" stroke="var(--ink)" stroke-width="${isSel || isBest ? 2.5 : 2}"/>
+    </g>`;
+  }).join('');
+  const sv = app[sel];
+  const lx = Math.min(Math.max(x(sel), L + 22), W - R - 22);
+  const valueLabel = `<g aria-hidden="true"><rect x="${lx - 24}" y="${y(sv) - 34}" width="48" height="22" rx="11" fill="var(--ink)"/><text class="val" x="${lx}" y="${y(sv) - 19}" text-anchor="middle" style="fill:#FAFAF8">${money(sv)}</text></g>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="group" aria-label="Cheapest app fare over the next hour">
+    <defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#111110" stop-opacity=".10"/><stop offset="1" stop-color="#111110" stop-opacity="0"/></linearGradient></defs>
+    ${grid}${xl}
+    <path d="${area}" fill="url(#fade)"/>
+    <path d="${line(taxi)}" fill="none" stroke="#8E8D86" stroke-width="2" stroke-dasharray="5 5"/>
+    <path d="${line(app)}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}${valueLabel}
+  </svg>`;
+}
+
+/* ───────────── Nav: scroll spy + CTA ───────────── */
+const navLinks = $$('[data-nav]');
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) navLinks.forEach(a => a.setAttribute('aria-current', String(a.dataset.nav === en.target.id)));
+  });
+}, { rootMargin: '-45% 0px -50% 0px' });
+['compare', 'how', 'model'].forEach(id => spy.observe(document.getElementById(id)));
+navLinks.forEach(a => a.addEventListener('click', () => navLinks.forEach(b => b.setAttribute('aria-current', String(b === a)))));
+$$('[data-focus-pickup]').forEach(a => a.addEventListener('click', () => setTimeout(() => {
+  const target = !state.pickup ? 'pickup' : 'dropoff';
+  inputs[target].focus({ preventScroll: true });
+}, 350)));
+
+// Leaflet caches its container size; re-measure whenever the map's box changes (layout, viewport, fonts).
+new ResizeObserver(debounce(() => { map.invalidateSize(); fitTrip(); }, 120)).observe($('#mapShell'));
+
+/* ───────────── Start with a real example trip ───────────── */
+state.pickup = { ...POPULAR[3] };
+state.dropoff = { ...POPULAR[0] };
+setActive('dropoff');
+syncFields(); placeMarkers();
+run();
+})();
 </script>
 </body>
 </html>

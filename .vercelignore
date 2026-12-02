@@ -1,4 +1,4 @@
-# Only app.py, index.html, data/model_bundle.json and uploads/ are needed on Vercel.
+# Only app.py, index.html, data/model_bundle.json, data/zones.json and public/ are needed on Vercel.
 node_modules
 apps
 tests

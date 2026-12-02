@@ -1,0 +1,758 @@
+[
+{
+"id": 4,
+"name": "Alphabet City",
+"borough": "Manhattan",
+"lat": 40.7258,
+"lng": -73.9776
+},
+{
+"id": 12,
+"name": "Battery Park",
+"borough": "Manhattan",
+"lat": 40.7033,
+"lng": -74.017
+},
+{
+"id": 13,
+"name": "Battery Park City",
+"borough": "Manhattan",
+"lat": 40.7117,
+"lng": -74.0158
+},
+{
+"id": 24,
+"name": "Bloomingdale",
+"borough": "Manhattan",
+"lat": 40.8005,
+"lng": -73.9668
+},
+{
+"id": 41,
+"name": "Central Harlem",
+"borough": "Manhattan",
+"lat": 40.809,
+"lng": -73.948
+},
+{
+"id": 42,
+"name": "Central Harlem North",
+"borough": "Manhattan",
+"lat": 40.821,
+"lng": -73.94
+},
+{
+"id": 43,
+"name": "Central Park",
+"borough": "Manhattan",
+"lat": 40.7826,
+"lng": -73.9656
+},
+{
+"id": 45,
+"name": "Chinatown",
+"borough": "Manhattan",
+"lat": 40.7158,
+"lng": -73.997
+},
+{
+"id": 48,
+"name": "Clinton East",
+"borough": "Manhattan",
+"lat": 40.7622,
+"lng": -73.9887
+},
+{
+"id": 50,
+"name": "Clinton West",
+"borough": "Manhattan",
+"lat": 40.766,
+"lng": -73.995
+},
+{
+"id": 68,
+"name": "East Chelsea",
+"borough": "Manhattan",
+"lat": 40.744,
+"lng": -73.996
+},
+{
+"id": 74,
+"name": "East Harlem North",
+"borough": "Manhattan",
+"lat": 40.802,
+"lng": -73.937
+},
+{
+"id": 75,
+"name": "East Harlem South",
+"borough": "Manhattan",
+"lat": 40.79,
+"lng": -73.945
+},
+{
+"id": 79,
+"name": "East Village",
+"borough": "Manhattan",
+"lat": 40.727,
+"lng": -73.986
+},
+{
+"id": 87,
+"name": "Financial District North",
+"borough": "Manhattan",
+"lat": 40.709,
+"lng": -74.008
+},
+{
+"id": 88,
+"name": "Financial District South",
+"borough": "Manhattan",
+"lat": 40.7045,
+"lng": -74.012
+},
+{
+"id": 90,
+"name": "Flatiron",
+"borough": "Manhattan",
+"lat": 40.7405,
+"lng": -73.9905
+},
+{
+"id": 100,
+"name": "Garment District",
+"borough": "Manhattan",
+"lat": 40.7535,
+"lng": -73.991
+},
+{
+"id": 107,
+"name": "Gramercy",
+"borough": "Manhattan",
+"lat": 40.737,
+"lng": -73.984
+},
+{
+"id": 113,
+"name": "Greenwich Village North",
+"borough": "Manhattan",
+"lat": 40.733,
+"lng": -73.999
+},
+{
+"id": 114,
+"name": "Greenwich Village South",
+"borough": "Manhattan",
+"lat": 40.729,
+"lng": -73.999
+},
+{
+"id": 116,
+"name": "Hamilton Heights",
+"borough": "Manhattan",
+"lat": 40.824,
+"lng": -73.949
+},
+{
+"id": 125,
+"name": "Hudson Sq",
+"borough": "Manhattan",
+"lat": 40.7265,
+"lng": -74.0075
+},
+{
+"id": 127,
+"name": "Inwood",
+"borough": "Manhattan",
+"lat": 40.868,
+"lng": -73.921
+},
+{
+"id": 137,
+"name": "Kips Bay",
+"borough": "Manhattan",
+"lat": 40.741,
+"lng": -73.977
+},
+{
+"id": 140,
+"name": "Lenox Hill East",
+"borough": "Manhattan",
+"lat": 40.766,
+"lng": -73.956
+},
+{
+"id": 141,
+"name": "Lenox Hill West",
+"borough": "Manhattan",
+"lat": 40.768,
+"lng": -73.964
+},
+{
+"id": 142,
+"name": "Lincoln Square East",
+"borough": "Manhattan",
+"lat": 40.774,
+"lng": -73.982
+},
+{
+"id": 143,
+"name": "Lincoln Square West",
+"borough": "Manhattan",
+"lat": 40.776,
+"lng": -73.988
+},
+{
+"id": 144,
+"name": "Little Italy / NoLiTa",
+"borough": "Manhattan",
+"lat": 40.721,
+"lng": -73.996
+},
+{
+"id": 148,
+"name": "Lower East Side",
+"borough": "Manhattan",
+"lat": 40.718,
+"lng": -73.986
+},
+{
+"id": 151,
+"name": "Manhattan Valley",
+"borough": "Manhattan",
+"lat": 40.798,
+"lng": -73.964
+},
+{
+"id": 152,
+"name": "Manhattanville",
+"borough": "Manhattan",
+"lat": 40.817,
+"lng": -73.956
+},
+{
+"id": 158,
+"name": "Meatpacking / West Village W",
+"borough": "Manhattan",
+"lat": 40.739,
+"lng": -74.008
+},
+{
+"id": 161,
+"name": "Midtown Center",
+"borough": "Manhattan",
+"lat": 40.758,
+"lng": -73.978
+},
+{
+"id": 162,
+"name": "Midtown East",
+"borough": "Manhattan",
+"lat": 40.756,
+"lng": -73.972
+},
+{
+"id": 163,
+"name": "Midtown North",
+"borough": "Manhattan",
+"lat": 40.764,
+"lng": -73.978
+},
+{
+"id": 164,
+"name": "Midtown South",
+"borough": "Manhattan",
+"lat": 40.748,
+"lng": -73.985
+},
+{
+"id": 166,
+"name": "Morningside Heights",
+"borough": "Manhattan",
+"lat": 40.808,
+"lng": -73.962
+},
+{
+"id": 170,
+"name": "Murray Hill",
+"borough": "Manhattan",
+"lat": 40.748,
+"lng": -73.977
+},
+{
+"id": 186,
+"name": "Penn Station / Madison Sq W",
+"borough": "Manhattan",
+"lat": 40.75,
+"lng": -73.993
+},
+{
+"id": 209,
+"name": "Seaport",
+"borough": "Manhattan",
+"lat": 40.707,
+"lng": -74.002
+},
+{
+"id": 211,
+"name": "SoHo",
+"borough": "Manhattan",
+"lat": 40.7235,
+"lng": -74.001
+},
+{
+"id": 224,
+"name": "Stuy Town / Peter Cooper",
+"borough": "Manhattan",
+"lat": 40.732,
+"lng": -73.977
+},
+{
+"id": 229,
+"name": "Sutton Place / Turtle Bay N",
+"borough": "Manhattan",
+"lat": 40.758,
+"lng": -73.964
+},
+{
+"id": 230,
+"name": "Times Sq / Theatre District",
+"borough": "Manhattan",
+"lat": 40.759,
+"lng": -73.986
+},
+{
+"id": 231,
+"name": "TriBeCa / Civic Center",
+"borough": "Manhattan",
+"lat": 40.717,
+"lng": -74.006
+},
+{
+"id": 232,
+"name": "Two Bridges / Seward Park",
+"borough": "Manhattan",
+"lat": 40.713,
+"lng": -73.987
+},
+{
+"id": 233,
+"name": "UN / Turtle Bay S",
+"borough": "Manhattan",
+"lat": 40.75,
+"lng": -73.97
+},
+{
+"id": 234,
+"name": "Union Sq",
+"borough": "Manhattan",
+"lat": 40.736,
+"lng": -73.99
+},
+{
+"id": 236,
+"name": "Upper East Side North",
+"borough": "Manhattan",
+"lat": 40.777,
+"lng": -73.953
+},
+{
+"id": 237,
+"name": "Upper East Side South",
+"borough": "Manhattan",
+"lat": 40.77,
+"lng": -73.96
+},
+{
+"id": 238,
+"name": "Upper West Side North",
+"borough": "Manhattan",
+"lat": 40.792,
+"lng": -73.972
+},
+{
+"id": 239,
+"name": "Upper West Side South",
+"borough": "Manhattan",
+"lat": 40.783,
+"lng": -73.979
+},
+{
+"id": 243,
+"name": "Washington Heights North",
+"borough": "Manhattan",
+"lat": 40.855,
+"lng": -73.933
+},
+{
+"id": 244,
+"name": "Washington Heights South",
+"borough": "Manhattan",
+"lat": 40.84,
+"lng": -73.941
+},
+{
+"id": 246,
+"name": "West Chelsea / Hudson Yards",
+"borough": "Manhattan",
+"lat": 40.75,
+"lng": -74.003
+},
+{
+"id": 249,
+"name": "West Village",
+"borough": "Manhattan",
+"lat": 40.7345,
+"lng": -74.004
+},
+{
+"id": 261,
+"name": "World Trade Center",
+"borough": "Manhattan",
+"lat": 40.7115,
+"lng": -74.0125
+},
+{
+"id": 262,
+"name": "Yorkville East",
+"borough": "Manhattan",
+"lat": 40.777,
+"lng": -73.945
+},
+{
+"id": 263,
+"name": "Yorkville West",
+"borough": "Manhattan",
+"lat": 40.779,
+"lng": -73.951
+},
+{
+"id": 14,
+"name": "Bay Ridge",
+"borough": "Brooklyn",
+"lat": 40.629,
+"lng": -74.028
+},
+{
+"id": 17,
+"name": "Bedford",
+"borough": "Brooklyn",
+"lat": 40.689,
+"lng": -73.954
+},
+{
+"id": 25,
+"name": "Boerum Hill",
+"borough": "Brooklyn",
+"lat": 40.686,
+"lng": -73.984
+},
+{
+"id": 33,
+"name": "Brooklyn Heights",
+"borough": "Brooklyn",
+"lat": 40.696,
+"lng": -73.994
+},
+{
+"id": 36,
+"name": "Bushwick North",
+"borough": "Brooklyn",
+"lat": 40.7,
+"lng": -73.923
+},
+{
+"id": 37,
+"name": "Bushwick South",
+"borough": "Brooklyn",
+"lat": 40.69,
+"lng": -73.915
+},
+{
+"id": 40,
+"name": "Carroll Gardens",
+"borough": "Brooklyn",
+"lat": 40.68,
+"lng": -73.999
+},
+{
+"id": 49,
+"name": "Clinton Hill",
+"borough": "Brooklyn",
+"lat": 40.688,
+"lng": -73.965
+},
+{
+"id": 52,
+"name": "Cobble Hill",
+"borough": "Brooklyn",
+"lat": 40.687,
+"lng": -73.996
+},
+{
+"id": 55,
+"name": "Coney Island",
+"borough": "Brooklyn",
+"lat": 40.576,
+"lng": -73.987
+},
+{
+"id": 61,
+"name": "Crown Heights North",
+"borough": "Brooklyn",
+"lat": 40.673,
+"lng": -73.945
+},
+{
+"id": 62,
+"name": "Crown Heights South",
+"borough": "Brooklyn",
+"lat": 40.666,
+"lng": -73.937
+},
+{
+"id": 65,
+"name": "Downtown Brooklyn / MetroTech",
+"borough": "Brooklyn",
+"lat": 40.693,
+"lng": -73.986
+},
+{
+"id": 66,
+"name": "DUMBO / Vinegar Hill",
+"borough": "Brooklyn",
+"lat": 40.703,
+"lng": -73.987
+},
+{
+"id": 80,
+"name": "East Williamsburg",
+"borough": "Brooklyn",
+"lat": 40.714,
+"lng": -73.938
+},
+{
+"id": 89,
+"name": "Flatbush / Ditmas Park",
+"borough": "Brooklyn",
+"lat": 40.64,
+"lng": -73.963
+},
+{
+"id": 97,
+"name": "Fort Greene",
+"borough": "Brooklyn",
+"lat": 40.69,
+"lng": -73.975
+},
+{
+"id": 106,
+"name": "Gowanus",
+"borough": "Brooklyn",
+"lat": 40.675,
+"lng": -73.99
+},
+{
+"id": 112,
+"name": "Greenpoint",
+"borough": "Brooklyn",
+"lat": 40.73,
+"lng": -73.952
+},
+{
+"id": 181,
+"name": "Park Slope",
+"borough": "Brooklyn",
+"lat": 40.671,
+"lng": -73.98
+},
+{
+"id": 189,
+"name": "Prospect Heights",
+"borough": "Brooklyn",
+"lat": 40.677,
+"lng": -73.967
+},
+{
+"id": 195,
+"name": "Red Hook",
+"borough": "Brooklyn",
+"lat": 40.676,
+"lng": -74.011
+},
+{
+"id": 217,
+"name": "South Williamsburg",
+"borough": "Brooklyn",
+"lat": 40.704,
+"lng": -73.958
+},
+{
+"id": 225,
+"name": "Stuyvesant Heights",
+"borough": "Brooklyn",
+"lat": 40.683,
+"lng": -73.933
+},
+{
+"id": 255,
+"name": "Williamsburg (North Side)",
+"borough": "Brooklyn",
+"lat": 40.718,
+"lng": -73.958
+},
+{
+"id": 256,
+"name": "Williamsburg (South Side)",
+"borough": "Brooklyn",
+"lat": 40.71,
+"lng": -73.96
+},
+{
+"id": 7,
+"name": "Astoria",
+"borough": "Queens",
+"lat": 40.764,
+"lng": -73.923
+},
+{
+"id": 82,
+"name": "Elmhurst",
+"borough": "Queens",
+"lat": 40.737,
+"lng": -73.878
+},
+{
+"id": 92,
+"name": "Flushing",
+"borough": "Queens",
+"lat": 40.76,
+"lng": -73.83
+},
+{
+"id": 95,
+"name": "Forest Hills",
+"borough": "Queens",
+"lat": 40.718,
+"lng": -73.844
+},
+{
+"id": 129,
+"name": "Jackson Heights",
+"borough": "Queens",
+"lat": 40.755,
+"lng": -73.883
+},
+{
+"id": 130,
+"name": "Jamaica",
+"borough": "Queens",
+"lat": 40.702,
+"lng": -73.793
+},
+{
+"id": 132,
+"name": "JFK Airport",
+"borough": "Queens",
+"lat": 40.6413,
+"lng": -73.7781
+},
+{
+"id": 138,
+"name": "LaGuardia Airport",
+"borough": "Queens",
+"lat": 40.7769,
+"lng": -73.874
+},
+{
+"id": 145,
+"name": "Long Island City / Hunters Point",
+"borough": "Queens",
+"lat": 40.744,
+"lng": -73.953
+},
+{
+"id": 146,
+"name": "Long Island City / Queens Plaza",
+"borough": "Queens",
+"lat": 40.75,
+"lng": -73.938
+},
+{
+"id": 179,
+"name": "Old Astoria",
+"borough": "Queens",
+"lat": 40.774,
+"lng": -73.926
+},
+{
+"id": 198,
+"name": "Ridgewood",
+"borough": "Queens",
+"lat": 40.705,
+"lng": -73.905
+},
+{
+"id": 223,
+"name": "Steinway",
+"borough": "Queens",
+"lat": 40.77,
+"lng": -73.905
+},
+{
+"id": 226,
+"name": "Sunnyside",
+"borough": "Queens",
+"lat": 40.743,
+"lng": -73.92
+},
+{
+"id": 260,
+"name": "Woodside",
+"borough": "Queens",
+"lat": 40.745,
+"lng": -73.904
+},
+{
+"id": 69,
+"name": "East Concourse / Concourse Village",
+"borough": "Bronx",
+"lat": 40.827,
+"lng": -73.917
+},
+{
+"id": 94,
+"name": "Fordham South",
+"borough": "Bronx",
+"lat": 40.859,
+"lng": -73.899
+},
+{
+"id": 159,
+"name": "Melrose South",
+"borough": "Bronx",
+"lat": 40.82,
+"lng": -73.914
+},
+{
+"id": 168,
+"name": "Mott Haven / Port Morris",
+"borough": "Bronx",
+"lat": 40.805,
+"lng": -73.92
+},
+{
+"id": 182,
+"name": "Parkchester",
+"borough": "Bronx",
+"lat": 40.837,
+"lng": -73.86
+},
+{
+"id": 247,
+"name": "West Concourse (Yankee Stadium)",
+"borough": "Bronx",
+"lat": 40.8296,
+"lng": -73.9262
+}
+]
